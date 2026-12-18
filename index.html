@@ -544,7 +544,7 @@
   <div class="wrap">
     <h2>Contact</h2>
     <p class="lede">Questions and comments about the paper are welcome.</p>
-    <a class="mail" id="mail" href="#contact" data-u="me.noori.1994" data-d="gmail.com"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>me.noori.1994 [at] gmail.com</span></a>
+    <a class="mail" id="mail" href="#contact" data-u="me.noori.1994" data-d="gmail.com"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Email</span></a>
   </div>
 </section>
 </main>
@@ -1027,7 +1027,6 @@
   if (!m) return;
   const a = m.dataset.u + "@" + m.dataset.d;
   m.href = "mailto:" + a;
-  m.querySelector("span").textContent = a;
 })();
 </script>
 </body>
