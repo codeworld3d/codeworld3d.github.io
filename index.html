@@ -145,6 +145,7 @@
 @media (max-width: 560px) { .parts { grid-template-columns: minmax(0, 1fr); } }
 .f2-stage > .f2-focus { pointer-events: none; opacity: 0; transition: opacity 0.25s; }
 .f2-stage > .f2-focus.on { opacity: 1; }
+#eptabs { margin-top: 26px; }
 #eptabs .tab { transition: background 0.2s, border-color 0.2s, color 0.2s; }
 #eptabs .tab:hover { border-color: #f1c6c9; color: #a3000a; }
 #eptabs .tab[aria-selected="true"] { color: #a3000a; background: #fdf2f2; border-color: #f1c6c9; }
@@ -444,7 +445,6 @@
 <section id="imagination">
   <div class="wrap">
     <h2>Visualization of 3D world modeling and imagination</h2>
-    <p class="lede f2lede">Four LIBERO-Plus test episodes (three from the paper’s Fig.&nbsp;3), each at one choice point. The 3D view replays the imagined motion in step with the episode video. Click a gripper to see why it was kept or rejected.</p>
     <div class="tabs" role="tablist" id="eptabs">
       <button class="tab" role="tab" data-ep="camera" aria-selected="true">Camera</button>
       <button class="tab" role="tab" data-ep="layout" aria-selected="false">Layout</button>
