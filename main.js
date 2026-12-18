@@ -64,7 +64,7 @@
     const strip = document.querySelector(".keynums");
     const tiles = strip ? [...strip.querySelectorAll(".kn[data-v]")] : [];
     if (!tiles.length) return;
-    const parts = tiles.map((t, i) => {
+    const parts = tiles.map((t) => {
       const cnt = t.querySelector(".cnt"), final = cnt.textContent, v = parseFloat(t.dataset.v);
       const sr = document.createElement("span");
       sr.className = "sr"; sr.textContent = final; cnt.after(sr); cnt.setAttribute("aria-hidden", "true");
@@ -72,42 +72,42 @@
       bar.className = "kn-bar"; bar.setAttribute("aria-hidden", "true");
       bar.innerHTML = '<i class="area"></i><i class="track"><i class="fill"></i></i>';
       t.prepend(bar);
-      t.style.setProperty("--i", i);
       return { t, cnt, bar, final, v };
     });
-    const show = (p, x) => { p.bar.style.setProperty("--p", x.toFixed(2)); p.cnt.textContent = fmt(x); };
-    if (STILL || !("IntersectionObserver" in window) || !window.requestAnimationFrame) {
-      parts.forEach((p) => { p.bar.style.setProperty("--p", p.v); });
-      return;
-    }
-    strip.classList.add("pre");
-    parts.forEach((p) => show(p, 0));
-    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    ready.then(() => {
-      parts.forEach((p) => {
-        const now = p.cnt.textContent, fs = parseFloat(getComputedStyle(p.cnt).fontSize);
-        p.cnt.textContent = p.final;
-        p.cnt.style.minWidth = (p.cnt.getBoundingClientRect().width / fs).toFixed(3) + "em";
-        p.cnt.textContent = now;
-      });
-      const io = new IntersectionObserver((es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        strip.classList.add("go");
-        const t0 = performance.now(), DUR = 1400, STAGGER = 150, ease = (x) => 1 - Math.pow(1 - x, 3);
-        const tick = (now) => {
-          let running = false;
-          parts.forEach((p, i) => {
-            const x = Math.min(1, Math.max(0, (now - t0 - i * STAGGER) / DUR));
-            if (x < 1) { running = true; show(p, p.v * ease(x)); }
-            else { p.bar.style.setProperty("--p", p.v); p.cnt.textContent = p.final; }
-          });
-          if (running) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }, { threshold: 0.3 });
-      io.observe(strip.querySelector(".wrap"));
+    parts.forEach((p) => p.bar.style.setProperty("--p", p.v));
+    if (STILL || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
+    const DUR = 800, STAGGER = 60, EASE = "cubic-bezier(0.33, 1, 0.68, 1)", ease = (x) => 1 - Math.pow(1 - x, 3);
+    const size = () => parts.forEach((p) => {
+      const now = p.cnt.textContent;
+      p.cnt.style.minWidth = "";
+      p.cnt.textContent = p.final;
+      p.cnt.style.minWidth = (p.cnt.getBoundingClientRect().width / parseFloat(getComputedStyle(p.cnt).fontSize)).toFixed(3) + "em";
+      p.cnt.textContent = now;
     });
+    const start = (p, delay) => {
+      p.t.style.setProperty("--d", (delay / 1000).toFixed(2) + "s");
+      p.t.classList.add("kn-in");
+      p.bar.querySelectorAll(".area, .fill").forEach((el) => {
+        if (el.animate) el.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: DUR, delay, easing: EASE, fill: "backwards" });
+      });
+      const t0 = performance.now() + delay;
+      const tick = (now) => {
+        const x = Math.min(1, Math.max(0, (now - t0) / DUR));
+        p.cnt.textContent = x < 1 ? fmt(p.v * ease(x)) : p.final;
+        if (x < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    strip.classList.add("kn-wait");
+    parts.forEach((p) => { p.cnt.textContent = fmt(0); });
+    size();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    const io = new IntersectionObserver((es) => {
+      es.filter((e) => e.isIntersecting).map((e) => parts.find((p) => p.t === e.target))
+        .sort((a, b) => parts.indexOf(a) - parts.indexOf(b))
+        .forEach((p, k) => { io.unobserve(p.t); start(p, k * STAGGER); });
+    }, { threshold: 0.2 });
+    parts.forEach((p) => io.observe(p.t));
   })();
 
   (function highlightsIn() {

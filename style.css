@@ -116,12 +116,12 @@ figcaption b { color: var(--ink-2); font-weight: 600; }
 .kn { position: relative; isolation: isolate; container-type: inline-size; }
 .kn .cnt { display: inline-block; }
 .kn-bar { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.kn-bar .area { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%);
+.kn-bar .area { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%); transform-origin: left center;
   background: linear-gradient(to top, rgba(199, 0, 11, 0.1), rgba(199, 0, 11, 0.03) 50%, rgba(199, 0, 11, 0) 88%); }
 .kn-bar .track { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #f5d1d3; }
-.kn-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%); background: #c7000b; border-radius: 0 3px 3px 0; }
-.keynums.pre .kn { opacity: 0; transform: translateY(12px); }
-.keynums.go .kn { opacity: 1; transform: none; transition: opacity 0.8s ease calc(var(--i, 0) * 0.15s), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.15s); }
+.kn-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%); background: #c7000b; border-radius: 0 3px 3px 0; transform-origin: left center; }
+.keynums.kn-wait .kn { opacity: 0; transform: translateY(12px); }
+.keynums.kn-wait .kn.kn-in { opacity: 1; transform: none; transition: opacity 0.5s ease var(--d, 0s), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .hook { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: center; }
