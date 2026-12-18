@@ -226,8 +226,6 @@
 :is(#results, #ablations) .lbtabs button { flex: none; border: 0; background: transparent; color: #3d454e; font: 500 14px/1 var(--sans); padding: 9px 16px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
 :is(#results, #ablations) .lbtabs button:hover { color: #a3000a; }
 :is(#results, #ablations) .lbtabs button[aria-selected="true"] { background: #fdf2f2; color: #a3000a; box-shadow: inset 0 0 0 1px #f1c6c9; }
-#results .lbtabs button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
-#results .lbtabs button small { font: 400 11px/1 var(--sans); margin-top: 4px; opacity: 0.75; }
 :is(#results, #ablations) .lbsub { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0 8px; min-height: 30px; }
 :is(#results, #ablations) .lbdesc { font-size: 0.92rem; color: var(--muted); }
 :is(#results, #ablations) .lbchips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -486,10 +484,10 @@
     <div class="lb" id="lb">
       <div class="lbtabs" role="tablist" aria-label="Benchmark">
         <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="libero">LIBERO</button>
-        <button type="button" role="tab" aria-selected="true" aria-controls="lbrows" data-v="plus">LIBERO-Plus <small>zero-shot</small></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="pro">LIBERO-PRO <small>zero-shot</small></button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="lbrows" data-v="plus">LIBERO-Plus</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="pro">LIBERO-PRO</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2c">RoboTwin 2.0 clean</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2r">RoboTwin 2.0 random <small>zero-shot</small></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2r">RoboTwin 2.0 random</button>
       </div>
       <div class="lbsub"><span class="lbdesc" id="lbdesc"></span><div class="lbchips" id="lbchips" role="group" aria-label="Breakdown"></div></div>
       <div class="lbrows" id="lbrows" role="list" aria-live="polite"></div>
@@ -769,7 +767,7 @@
     pro: { t: PRO, d: "Zero-shot · object positions swapped or tasks changed",
       chips: [["Avg. w/o Long", 4], ["Avg. all", 5], ["Spatial", 0], ["Object", 1], ["Goal", 2], ["Long", 3]] },
     c2c: { t: RT, d: "50 bimanual tasks · clean scenes", chips: [["C2C", 0]] },
-    c2r: { t: RT, d: "Developed or trained on clean scenes · tested on randomized scenes", chips: [["C2R", 1]] },
+    c2r: { t: RT, d: "Zero-shot · developed or trained on clean scenes, tested on randomized scenes", chips: [["C2R", 1]] },
   };
   const pick = { libero: 0, plus: 8, pro: 4, c2c: 0, c2r: 1 };
   const HIDE = new Set(["fasterwam", "oft"]);
