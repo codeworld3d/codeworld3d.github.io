@@ -239,7 +239,7 @@
 :is(#results, #ablations) .lbr .nm b { flex: none; font-weight: 600; font-size: 14.5px; color: #16191d; white-space: nowrap; }
 :is(#results, #ablations) .lbr .nm small { font-size: 12px; color: #8a929b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :is(#results, #ablations) .lbr .bar { height: 10px; border-radius: 99px; background: #f1f3f5; overflow: hidden; }
-:is(#results, #ablations) .lbr .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #c9ced4; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:is(#results, #ablations) .lbr .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #c9ced4; transform-origin: left center; }
 :is(#results, #ablations) .lbr .val { text-align: right; font: 700 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: #16191d; }
 :is(#results, #ablations) .lbr.us .rk, :is(#results, #ablations) .lbr.us .val { color: #c7000b; }
 :is(#results, #ablations) .lbr.us .bar i { background: #c7000b; }
@@ -282,7 +282,7 @@
 .topbar .brand img { width: 20px; height: 20px; border-radius: 5px; }
 @media (max-width: 900px) { .topbar .brand { display: none; } }
 .rv { opacity: 0; transform: translateY(12px); }
-.rv.in { opacity: 1; transform: none; transition: opacity 0.8s ease var(--d, 0s), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+.rv.in { opacity: 1; transform: none; transition: opacity 0.6s ease var(--d, 0s), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
 #contact h2 { margin-bottom: 0.4rem; }
 #contact .lede { margin: 0 0 16px; }
 #contact .mail { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; border: 1px solid #f1c6c9; background: #fdf2f2; color: #a3000a; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: background 0.2s, border-color 0.2s; }
@@ -767,7 +767,15 @@
   let view = "plus", shown = false;
   const $r = document.getElementById("lbrows"), $chips = document.getElementById("lbchips");
   const els = new Map(), cur = new Map();
-  const tok = new Map(); let gen = 0;
+  const tok = new Map(); let gen = 0, rio = null;
+  const DUR = 800, EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
+  function grow(i, to, delay, from) {
+    if (from == null) { const p = i.parentElement.getBoundingClientRect().width; from = p ? i.getBoundingClientRect().width / p * 100 : 0; }
+    i.getAnimations().forEach((a) => a.cancel());
+    i.style.width = to + "%";
+    if (STILL || to <= 0 || Math.abs(from - to) < 0.05) return;
+    i.animate([{ transform: "scaleX(" + (from / to).toFixed(4) + ")" }, { transform: "none" }], { duration: DUR, delay: delay || 0, easing: EASE, fill: "backwards" });
+  }
   const fmt = (x) => x.toFixed(1);
   const strip = (h) => h.replace(/<[^>]+>/g, "");
 
@@ -793,17 +801,18 @@
       '</small></span><span class="bar"><i></i></span><span class="val"></span>';
     els.set(k, el); return el;
   }
-  function count(el, k, to) {
+  function count(el, k, to, delay) {
     const from = cur.has(k) ? cur.get(k) : 0, v = el.querySelector(".val"), id = {};
-    cur.set(k, to); tok.set(k, id);
-    if (STILL || from === to) { v.textContent = fmt(to) + "%"; return; }
-    const t0 = performance.now(), T = 900;
+    tok.set(k, id);
+    if (STILL || from === to) { cur.set(k, to); v.textContent = fmt(to) + "%"; return; }
+    v.textContent = fmt(from) + "%";
+    const t0 = performance.now() + (delay || 0);
     (function step(t) {
-      const u = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - u, 3);
       if (tok.get(k) !== id) return;
-      v.textContent = fmt(from + (to - from) * e) + "%";
+      const u = Math.max(0, Math.min(1, (t - t0) / DUR)), x = from + (to - from) * (1 - Math.pow(1 - u, 3));
+      cur.set(k, x); v.textContent = fmt(x) + "%";
       if (u < 1) requestAnimationFrame(step);
-    })(t0);
+    })(performance.now());
   }
   function chips() {
     const v = V[view];
@@ -812,7 +821,7 @@
     v.chips.forEach(([label, c]) => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", c === pick[view] ? "true" : "false");
-      b.addEventListener("click", () => { if (pick[view] === c) return; pick[view] = c; chips(); render(true); });
+      b.addEventListener("click", () => { if (pick[view] === c) return; pick[view] = c; showAll(); chips(); render(true); });
       $chips.appendChild(b);
     });
   }
@@ -850,9 +859,9 @@
         if (first.has(el)) {
           const dy = first.get(el) - el.offsetTop;
           el.style.transition = "none"; el.style.transform = dy ? "translateY(" + dy + "px)" : "";
-        } else { el.style.transition = "none"; el.style.opacity = "0"; el.style.transform = "translateY(8px)"; i.style.transition = "none"; i.style.width = "0"; }
+        } else { el.style.transition = "none"; el.style.opacity = "0"; el.style.transform = "translateY(8px)"; }
       }
-      if (shown) { i.offsetWidth; i.style.transition = ""; i.style.width = r.x + "%"; count(el, r.k, r.x); }
+      if (shown) { grow(i, r.x, 0, anim && !first.has(el) ? 0 : null); count(el, r.k, r.x, 0); }
     });
     if (anim) {
       const last = els.get(out[out.length - 1].k), h1 = last.offsetTop + last.offsetHeight;
@@ -870,20 +879,28 @@
   root.querySelectorAll(".lbtabs [role=tab]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.v === view) return;
     root.querySelectorAll(".lbtabs [role=tab]").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-    view = b.dataset.v; chips(); render(true);
+    view = b.dataset.v; showAll(); chips(); render(true);
   }));
+  function showAll() { if (rio) { rio.disconnect(); rio = null; } shown = true; }
   chips(); render(false);
-  const reveal = () => {
-    shown = true;
-    const g = gen;
-    [...$r.children].forEach((el, n) => {
-      if (el.classList.contains("leaving")) return;
-      const k = [...els.entries()].find(([, e]) => e === el)[0], x = V[view].t[k][pick[view]];
-      setTimeout(() => { if (g !== gen) return; el.querySelector(".bar i").style.width = x + "%"; count(el, k, x); }, STILL ? 0 : n * 45);
-    });
-  };
-  if (STILL || !("IntersectionObserver" in window)) reveal();
-  else { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); reveal(); } }, { threshold: 0.25 }); io.observe($r); }
+  const keyOf = (el) => { for (const [k, e] of els) if (e === el) return k; return null; };
+  const reveal = (list) => list.forEach((el, n) => {
+    const k = keyOf(el);
+    if (!k || el.classList.contains("leaving")) return;
+    const x = V[view].t[k][pick[view]];
+    grow(el.querySelector(".bar i"), x, STILL ? 0 : n * 30, 0); count(el, k, x, STILL ? 0 : n * 30);
+  });
+  if (STILL || !("IntersectionObserver" in window)) { shown = true; reveal([...$r.children]); }
+  else {
+    const left = new Set($r.children);
+    rio = new IntersectionObserver((es) => {
+      const vis = es.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.offsetTop - b.offsetTop);
+      vis.forEach((el) => { rio.unobserve(el); left.delete(el); });
+      reveal(vis);
+      if (!left.size) showAll();
+    }, { rootMargin: "0px 0px -8% 0px" });
+    left.forEach((el) => rio.observe(el));
+  }
 })();
 </script>
 <script>
@@ -933,15 +950,23 @@
     const i = document.createElement("i"); b.appendChild(i); parent.appendChild(b);
     return { b, i };
   }
-  function count(el, to, text, pre, suf, g) {
-    if (!seen || still) { el.textContent = seen ? text : pre + "0.0" + suf; return; }
-    const t0 = performance.now();
+  const DUR = 800, EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
+  let rio = null;
+  function grow(i, to, delay) {
+    i.style.width = to + "%";
+    if (still || to <= 0) return;
+    i.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: DUR, delay, easing: EASE, fill: "backwards" });
+  }
+  function count(el, to, text, pre, suf, g, delay) {
+    if (still) { el.textContent = text; return; }
+    el.textContent = pre + "0.0" + suf;
+    const t0 = performance.now() + delay;
     (function step(t) {
       if (g !== gen) return;
-      const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.max(0, Math.min(1, (t - t0) / DUR)), e = 1 - Math.pow(1 - k, 3);
       el.textContent = k < 1 ? pre + (to * e).toFixed(1) + suf : text;
       if (k < 1) requestAnimationFrame(step);
-    })(t0);
+    })(performance.now());
   }
   function render() {
     const g = ++gen, v = V[view], jobs = [];
@@ -951,7 +976,7 @@
     (v.chips || []).forEach(([lab, key]) => {
       const c = document.createElement("button"); c.type = "button"; c.textContent = lab;
       c.setAttribute("aria-pressed", key === sub ? "true" : "false");
-      c.addEventListener("click", () => { if (sub !== key) { sub = key; render(); } });
+      c.addEventListener("click", () => { if (sub !== key) { sub = key; seen = true; render(); } });
       $chips.appendChild(c);
     });
     $lg.classList.toggle("on", view === "budget");
@@ -965,7 +990,7 @@
         val.className = "val"; r.appendChild(val);
         let u = null;
         if (!us) { u = document.createElement("u"); u.style.left = x + "%"; u.style.width = (full - x).toFixed(1) + "%"; b.appendChild(u); }
-        jobs.push(() => { i.style.width = x + "%"; count(val, x, x.toFixed(1) + "%", "", "%", g); if (u) setTimeout(() => { if (g === gen) u.classList.add("on"); }, still ? 0 : 950); });
+        jobs.push([r, (d) => { grow(i, x, d); count(val, x, x.toFixed(1) + "%", "", "%", g, d); if (u) setTimeout(() => { if (g === gen) u.classList.add("on"); }, still ? 0 : d + 650); }]);
         $rows.appendChild(r);
       });
       $foot.textContent = v.f;
@@ -973,7 +998,7 @@
       v.rows.forEach(([name, x, small]) => {
         const r = row(name, small, "loss"), { i } = bar(r), val = document.createElement("span");
         val.className = "val"; r.appendChild(val);
-        jobs.push(() => { i.style.width = x * 10 + "%"; count(val, x, "−" + x.toFixed(1), "−", "", g); });
+        jobs.push([r, (d) => { grow(i, x * 10, d); count(val, x, "−" + x.toFixed(1), "−", "", g, d); }]);
         $rows.appendChild(r);
       });
       $foot.textContent = v.f;
@@ -983,7 +1008,7 @@
         const r = row(v.rounds[k][0], v.rounds[k][1]), w = document.createElement("span"); w.className = "b2"; r.appendChild(w);
         const bo = bar(w, "o"), ba = bar(w), val = document.createElement("span"); val.className = "val v2";
         const eo = document.createElement("em"), ea = document.createElement("em"); val.append(eo, ea); r.appendChild(val);
-        jobs.push(() => { bo.i.style.width = o + "%"; ba.i.style.width = a + "%"; count(eo, o, os, "", "%", g); count(ea, a, as, "", "%", g); });
+        jobs.push([r, (d) => { grow(bo.i, o, d); grow(ba.i, a, d); count(eo, o, os, "", "%", g, d); count(ea, a, as, "", "%", g, d); }]);
         $rows.appendChild(r);
       });
       $foot.textContent = s.f;
@@ -993,14 +1018,23 @@
       requestAnimationFrame(() => { $rows.style.height = h1 + "px"; });
       setTimeout(() => { if (g === gen) $rows.style.height = ""; }, 650);
     }
-    if (seen) jobs.forEach((j, k) => (still ? j() : setTimeout(() => { if (g === gen) j(); }, 60 + k * 70)));
+    if (rio) { rio.disconnect(); rio = null; }
+    const run = (list) => list.forEach(([, f], k) => f(still ? 0 : k * 40));
+    if (seen || still || !("IntersectionObserver" in window)) { seen = true; run(jobs); }
+    else {
+      const left = new Map(jobs);
+      rio = new IntersectionObserver((es) => {
+        const vis = es.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.offsetTop - b.offsetTop);
+        vis.forEach((el) => rio.unobserve(el));
+        run(vis.filter((el) => left.has(el)).map((el) => [el, left.get(el)]));
+        vis.forEach((el) => left.delete(el));
+        if (!left.size) { seen = true; rio.disconnect(); rio = null; }
+      }, { rootMargin: "0px 0px -8% 0px" });
+      left.forEach((f, el) => rio.observe(el));
+    }
   }
-  tabs.forEach((t) => t.addEventListener("click", () => { if (view !== t.dataset.v) { view = t.dataset.v; render(); } }));
+  tabs.forEach((t) => t.addEventListener("click", () => { if (view !== t.dataset.v) { view = t.dataset.v; seen = true; render(); } }));
   render();
-  if (!seen) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); seen = true; render(); } }, { threshold: 0.25 });
-    io.observe(root);
-  }
 })();
 </script>
 <script>
@@ -1013,11 +1047,11 @@
     const vis = es.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     vis.forEach((el, k) => {
       io.unobserve(el);
-      el.style.setProperty("--d", (k * 0.12).toFixed(2) + "s");
+      el.style.setProperty("--d", (k * 0.08).toFixed(2) + "s");
       el.classList.add("in");
-      setTimeout(() => { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 1150 + k * 120);
+      setTimeout(() => { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 800 + k * 80);
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
   els.forEach((e) => io.observe(e));
 })();
 </script>
