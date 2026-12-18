@@ -226,6 +226,8 @@
 :is(#results, #ablations) .lbtabs button { flex: none; border: 0; background: transparent; color: #3d454e; font: 500 14px/1 var(--sans); padding: 9px 16px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
 :is(#results, #ablations) .lbtabs button:hover { color: #a3000a; }
 :is(#results, #ablations) .lbtabs button[aria-selected="true"] { background: #fdf2f2; color: #a3000a; box-shadow: inset 0 0 0 1px #f1c6c9; }
+#results .lbtabs button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+#results .lbtabs button small { font: 400 11px/1 var(--sans); margin-top: 4px; opacity: 0.75; }
 :is(#results, #ablations) .lbsub { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0 8px; min-height: 30px; }
 :is(#results, #ablations) .lbdesc { font-size: 0.92rem; color: var(--muted); }
 :is(#results, #ablations) .lbchips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -484,10 +486,10 @@
     <div class="lb" id="lb">
       <div class="lbtabs" role="tablist" aria-label="Benchmark">
         <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="libero">LIBERO</button>
-        <button type="button" role="tab" aria-selected="true" aria-controls="lbrows" data-v="plus">LIBERO → Plus</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="pro">LIBERO → PRO</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2c">RoboTwin 2.0 clean → clean</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2r">RoboTwin 2.0 clean → random</button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="lbrows" data-v="plus">LIBERO-Plus <small>zero-shot</small></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="pro">LIBERO-PRO <small>zero-shot</small></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2c">RoboTwin 2.0 clean</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2r">RoboTwin 2.0 random <small>zero-shot</small></button>
       </div>
       <div class="lbsub"><span class="lbdesc" id="lbdesc"></span><div class="lbchips" id="lbchips" role="group" aria-label="Breakdown"></div></div>
       <div class="lbrows" id="lbrows" role="list" aria-live="polite"></div>
@@ -659,7 +661,14 @@
   let io = null;
   if (still || !("IntersectionObserver" in window)) { st.clean = st.link = st.right = 1; introDone = true; }
   else {
-    io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); intro(); } }, { threshold: 0.5 });
+    io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => {
+        const mot = document.getElementById("motivation"), drawn = mot ? +(mot.dataset.drawn || 0) : 0;
+        setTimeout(intro, Math.max(0, drawn - performance.now()));
+      }, 0);
+    }, { threshold: 0.5 });
     io.observe(svg);
   }
 
@@ -708,7 +717,7 @@
   if (still || !("IntersectionObserver" in window)) return;
   sec.classList.add("pre");
   const io = new IntersectionObserver((es) => {
-    if (es.some((e) => e.isIntersecting)) { sec.classList.add("go"); io.disconnect(); }
+    if (es.some((e) => e.isIntersecting)) { sec.classList.add("go"); sec.dataset.drawn = String(Math.round(performance.now() + 2000)); io.disconnect(); }
   }, { threshold: 0.35 });
   io.observe(grid);
 })();
@@ -984,13 +993,13 @@
     if (h0) $rows.style.height = h0 + "px";
     $rows.textContent = "";
     if (view === "parts") {
-      const full = v.rows[0][1];
+      const full = v.rows[0][1], sx = (x) => (x - 30) / 0.7;
       v.rows.forEach(([name, x, us]) => {
         const r = row(name, null, us ? "us" : ""), { b, i } = bar(r), val = document.createElement("span");
         val.className = "val"; r.appendChild(val);
         let u = null;
-        if (!us) { u = document.createElement("u"); u.style.left = x + "%"; u.style.width = (full - x).toFixed(1) + "%"; b.appendChild(u); }
-        jobs.push([r, (d) => { grow(i, x, d); count(val, x, x.toFixed(1) + "%", "", "%", g, d); if (u) setTimeout(() => { if (g === gen) u.classList.add("on"); }, still ? 0 : d + 650); }]);
+        if (!us) { u = document.createElement("u"); u.style.left = sx(x).toFixed(2) + "%"; u.style.width = (sx(full) - sx(x)).toFixed(2) + "%"; b.appendChild(u); }
+        jobs.push([r, (d) => { grow(i, sx(x), d); count(val, x, x.toFixed(1) + "%", "", "%", g, d); if (u) setTimeout(() => { if (g === gen) u.classList.add("on"); }, still ? 0 : d + 650); }]);
         $rows.appendChild(r);
       });
       $foot.textContent = v.f;
