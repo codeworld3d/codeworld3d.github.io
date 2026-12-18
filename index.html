@@ -1,12 +1,1033 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeWorld3D</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeWorld3D: Code as Generalizable Policy via Explicit 3D World Modeling and Imagination</title>
+<meta name="description" content="CodeWorld3D: a coding agent writes the robot program offline; at test time the frozen program imagines each candidate action in an explicit 3D copy of the scene. Zero-shot: 90.8% on LIBERO-Plus, 72.0% on LIBERO-PRO (Spatial, Object, Goal) and 86.6% on randomized RoboTwin 2.0, with no demonstrations and no LLM at test time.">
+<link rel="canonical" href="https://codeworld3d.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://codeworld3d.github.io/">
+<meta property="og:title" content="CodeWorld3D: Code as Generalizable Policy via Explicit 3D World Modeling and Imagination">
+<meta property="og:description" content="Frozen robot programs that imagine each candidate action in 3D before the arm moves. Zero-shot: 90.8% LIBERO-Plus, 72.0% LIBERO-PRO (Spatial, Object, Goal), 86.6% randomized RoboTwin 2.0.">
+<meta property="og:image" content="https://codeworld3d.github.io/static/img/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CodeWorld3D: Code as Generalizable Policy via Explicit 3D World Modeling and Imagination">
+<meta name="twitter:description" content="Frozen robot programs that imagine each candidate action in 3D before the arm moves.">
+<meta name="twitter:image" content="https://codeworld3d.github.io/static/img/social.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ScholarlyArticle",
+ "headline":"CodeWorld3D: Code as Generalizable Policy via Explicit 3D World Modeling and Imagination",
+ "author":[{"@type":"Person","name":"Mehrdad Noori"},{"@type":"Person","name":"Sam Hosseini"},{"@type":"Person","name":"Hamidreza Dastmalchi"},{"@type":"Person","name":"Guile Wu"},{"@type":"Person","name":"Xingxin Chen"},{"@type":"Person","name":"Tianhao Xie"},{"@type":"Person","name":"Dongfeng Bai"},{"@type":"Person","name":"Yingxue Zhang"}],
+ "url":"https://codeworld3d.github.io/"}
+</script>
+<script type="importmap">{"imports": {"three": "./static/vendor/three/three.module.js"}}</script>
+<style>
+:root { --cw: #c7000b; --asp: #4b535c; }
+#motivation .pdm2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 1.3rem -14px 3.2rem; }
+#motivation .pp { padding: 14px 14px 16px; border-radius: 14px; }
+#motivation .pp.ours { background: #f3f4f6; }
+#motivation .pp h3 .me { font-weight: 500; }
+#motivation .pp svg.pic { display: block; width: 100%; height: auto; overflow: visible; }
+#motivation .pp h3 { margin: 12px 0 8px; font-size: 1.04rem; }
+#motivation .pp.ours h3 { color: var(--cw); }
+#motivation .tags { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.92rem; color: var(--ink-2); }
+#motivation .tags li { display: flex; align-items: center; gap: 8px; }
+#motivation .tags .ic { width: 14px; height: 14px; flex: none; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#motivation .tags .yes .ic { stroke: var(--ink); }
+#motivation .tags .no .ic { stroke: #98a1aa; }
+#motivation .tags .mid .ic { stroke: #98a1aa; }
+#motivation .pp .d { fill: none; stroke: var(--ink-2); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+#motivation .pp .d.j, #motivation .pp .d.o { fill: #fff; }
+#motivation .pp .d.e { stroke: #b3bac2; stroke-width: 1.1; }
+#motivation .pp .d.cl { stroke-width: 2; }
+#motivation .pp .d.cw { stroke: var(--cw); }
+#motivation .pp .gnd { fill: none; stroke: #d5dade; stroke-width: 1.4; stroke-linecap: round; }
+#motivation .pp .off, #motivation .pp .offh, #motivation .pp .offb { fill: none; stroke: #a3abb4; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#motivation .pp .off, #motivation .pp .offb { stroke-dasharray: 3 3; }
+#motivation .pp .ds { fill: #fff; stroke: #a3abb4; stroke-width: 1.3; stroke-linejoin: round; }
+#motivation .pp .ghost { fill: none; stroke: var(--cw); stroke-width: 1.5; stroke-dasharray: 3 3; stroke-linecap: round; stroke-linejoin: round; }
+#motivation .pp .fl { fill: #fff; stroke: #c3c9d0; stroke-width: 1.2; stroke-linejoin: round; }
+#motivation .pp .flg { fill: none; stroke: #dde1e6; stroke-width: 1; }
+#motivation .pp .ax path { fill: none; stroke: var(--cw); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#motivation .pp .axl { font-size: 9.5px; font-weight: 600; fill: var(--cw); font-style: italic; }
+#motivation .pp text { font-family: var(--sans); }
+#motivation .pp .bt { font-size: 13px; font-weight: 600; fill: var(--ink-2); }
+#motivation .pp .bt.m { fill: #8a939c; font-weight: 600; }
+#motivation.pre .pp { opacity: 0; transform: translateY(12px); }
+#motivation.pre .pp .d { stroke-dashoffset: 1; }
+#motivation.pre .pp .f, #motivation.pre .tags li { opacity: 0; }
+#motivation.go .pp { opacity: 1; transform: none; transition: opacity 0.7s ease calc(0.1s + var(--i, 0) * 0.18s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.1s + var(--i, 0) * 0.18s); }
+#motivation.go .pp .d { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) calc(0.25s + var(--i, 0) * 0.18s); }
+#motivation.go .pp .f { opacity: 1; transition: opacity 0.6s ease calc(0.8s + var(--i, 0) * 0.18s); }
+#motivation.go .tags li { opacity: 1; transition: opacity 0.5s ease calc(1.05s + var(--i, 0) * 0.18s); }
+#motivation .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 64px; align-items: center; }
+#motivation .why h3 { margin: 0 0 0.6rem; }
+#motivation .why p { color: var(--ink-2); margin: 0; }
+#motivation .why figure { margin: 0; }
+#motivation .cmp { margin-top: 20px; display: inline-flex; align-items: center; gap: 9px; font: 600 0.9rem/1 var(--sans); color: #a3000a;
+  background: #fdf2f2; border: 1px solid #f1c6c9; border-radius: 999px; padding: 9px 16px 9px 13px; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s; }
+#motivation .cmp:hover { background: #fbe5e6; border-color: #e7a2a7; }
+#motivation .cmp:focus-visible { outline: 2px solid #c7000b; outline-offset: 2px; }
+#motivation .cmp .sw { width: 13px; height: 10px; border-radius: 2px; background: linear-gradient(#c7000b 0 3px, #f6d4d6 3px); }
+#motivation .cmp[aria-pressed="true"] { color: var(--ink-2); background: #f3f4f6; border-color: #dde1e6; }
+#motivation .cmp[aria-pressed="true"]:hover { background: #eceef1; }
+#motivation .cmprow { margin-top: 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#motivation .cmprow .cmp { margin-top: 0; }
+@keyframes cmpglow { from { box-shadow: 0 0 0 0 rgba(199, 0, 11, 0); } to { box-shadow: 0 0 16px 3px rgba(199, 0, 11, 0.3); } }
+#motivation .cmp.glow { border-color: #e7a2a7; animation: cmpglow 1.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { #motivation .cmp.glow { animation: none; box-shadow: 0 0 12px 2px rgba(199, 0, 11, 0.22); } }
+@media (max-width: 340px) { #motivation .cmp { font-size: 0.82rem; gap: 7px; padding: 8px 12px 8px 10px; } }
+#barchart { display: block; width: 100%; height: auto; overflow: visible; margin-top: 4px; }
+#method .components p { margin: 0; color: var(--ink-2); }
+@media (max-width: 900px) { #motivation .why { grid-template-columns: 1fr; gap: 22px; } #motivation .why figure { max-width: 440px; } }
+@media (max-width: 900px) { #motivation .pdm2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } #motivation .pp svg { max-width: 320px; } }
+@media (max-width: 560px) { #motivation .pdm2 { grid-template-columns: 1fr; gap: 12px; margin-left: -12px; margin-right: -12px; } #motivation .pp { padding: 12px; } #motivation .pp svg { max-width: 300px; } }
+.f2tabs { margin: 0.2rem 0 0.9rem; }
+.f2 { margin-top: 0; }
+.f2-stage { position: relative; aspect-ratio: 2400 / 1142; }
+.f2-stage > svg, .f2-stage > .f2-paper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.f2-stage > .f2-paper { pointer-events: none; background: #fff;
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--wa, -10%), transparent var(--wb, 0%));
+  mask-image: linear-gradient(90deg, #000 var(--wa, -10%), transparent var(--wb, 0%)); }
+.f2-stage > .f2-paper img { width: 100%; height: 100%; display: block; }
+.f2 .f2-enl, .f2 .f2-swipe, .f2 figcaption { display: none; }
+.f2.paper figcaption { display: block; }
+.f2.paper .f2-enl { display: inline; }
+@media (max-width: 700px) {
+  .f2-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .f2-stage { width: 720px; }
+  .f2 figcaption { display: block; }
+  .f2 .f2-swipe { display: inline; }
+  .f2.paper .f2-enl + .f2-swipe::before { content: " "; }
+}
+.f2lede { max-width: none; }
+@media (min-width: 701px) { .f2lede { text-align: justify; } }
+.f2tabs .tab { transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.f2tabs .tab:hover { border-color: #f1c6c9; color: #a3000a; }
+.f2tabs .tab[aria-selected="true"] { color: #a3000a; background: #fdf2f2; border-color: #f1c6c9; }
+.f2tabs .tab[aria-selected="true"]:hover { background: #fbe5e6; border-color: #e7a2a7; }
+.f2tabs .tab:focus-visible { outline: 2px solid #c7000b; outline-offset: 2px; }
+.f2tabs.glow .tab[aria-selected="true"] { border-color: #e7a2a7; animation: cmpglow 1.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .f2tabs.glow .tab[aria-selected="true"] { animation: none; box-shadow: 0 0 12px 2px rgba(199, 0, 11, 0.22); } }
+.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 1.6rem; }
+.part { position: relative; overflow: hidden; padding: 18px 18px 20px; border-radius: 8px; background: #f5f6f8;
+  display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px; align-content: start;
+  transition: background-color 0.2s, box-shadow 0.2s; }
+@supports not (grid-template-rows: subgrid) { .part { display: block; } .part .what { margin-top: 10px; } .part .why { margin-top: 10px; } }
+.part h3 { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 1.02rem; line-height: 1.35; }
+.part .pn { flex: none; width: 23px; height: 23px; margin-top: -0.5px; border-radius: 50%; background: var(--ink-2); color: #fff;
+  font: 700 0.76rem/23px var(--sans); text-align: center; letter-spacing: 0; transition: background-color 0.2s; }
+.part .what { margin: 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.5; }
+.part .why { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; line-height: 1.5; transition: border-color 0.2s; }
+.part::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #c7000b;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.part.on { background: #fdf2f2; box-shadow: inset 0 0 0 1px #f1c6c9; }
+.part.on .pn { background: #c7000b; }
+.part.on .why { border-color: #f1c6c9; }
+.part.on::after { transform: scaleX(1); }
+.part:focus { outline: none; }
+.part:focus-visible { outline: 2px solid #c7000b; outline-offset: 2px; }
+.parts.pre .part { opacity: 0; transform: translateY(12px); }
+.parts.go .part { opacity: 1; transform: none; transition: opacity 0.8s ease calc(var(--i, 0) * 0.15s),
+  transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.15s), background-color 0.2s, box-shadow 0.2s; }
+@media (max-width: 900px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .parts { grid-template-columns: minmax(0, 1fr); } }
+.f2-stage > .f2-focus { pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.f2-stage > .f2-focus.on { opacity: 1; }
+#eptabs .tab { transition: background 0.2s, border-color 0.2s, color 0.2s; }
+#eptabs .tab:hover { border-color: #f1c6c9; color: #a3000a; }
+#eptabs .tab[aria-selected="true"] { color: #a3000a; background: #fdf2f2; border-color: #f1c6c9; }
+#eptabs .tab[aria-selected="true"]:hover { background: #fbe5e6; border-color: #e7a2a7; }
+#eptabs .tab:focus-visible { outline: 2px solid #c7000b; outline-offset: 2px; }
+#imagination .imagine { gap: 24px; }
+#imagination .obs { border-radius: 10px; }
+#imagination .obs:focus-visible { outline-color: #c7000b; }
+#imagination .strip { gap: 4px; margin-top: 8px; }
+#imagination .strip img { border-radius: 4px; }
+#imagination .strip img:hover, #imagination .strip img.on, #imagination .strip button:focus-visible img { outline-color: #c7000b; }
+#imagination .note { font-size: 0.9rem; line-height: 1.5; color: var(--muted); margin: 0.8rem 0 0; }
+#imagination .viewer { border-radius: 12px; border-color: #e3e6ea; background: #f3f4f6; }
+#imagination .viewer .hint { border-radius: 12px; padding: 4px 10px; max-width: calc(100% - 340px); white-space: normal; text-align: right; line-height: 1.35; }
+#imagination .vlegend { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: calc(100% - 20px);
+  font-size: 0.76rem; color: var(--ink-2); background: rgba(255, 255, 255, 0.9); padding: 6px 12px; border-radius: 999px; pointer-events: none; }
+#imagination .vlegend, #imagination .vcam, #imagination .viewer .hint { z-index: 2; }
+#imagination .vlegend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#imagination .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; box-sizing: border-box; }
+#imagination .lg.exec { background: #c7000b; }
+#imagination .lg.kept { background: #b9c0c8; }
+#imagination .lg.x { width: auto; height: auto; border-radius: 0; font: 700 12px/1 var(--sans); color: #3d454e; }
+#imagination .lg.end { border-radius: 0; background: radial-gradient(circle, rgba(199, 0, 11, 0.6) 1.4px, transparent 1.9px) 0 0 / 5px 5px; }
+#imagination .vbar { gap: 8px; margin-top: 12px; }
+#imagination .vbar .play, #imagination .vbar .ghost-btn { font-size: 0.84rem; }
+#imagination .vbar .play { padding: 8px 13px 8px 11px; }
+#imagination .vbar .ghost-btn { padding: 8px 12px; }
+#imagination .play { display: inline-flex; align-items: center; gap: 8px; color: #a3000a; background: #fdf2f2; border: 1px solid #f1c6c9;
+  border-radius: 999px; padding: 9px 16px 9px 13px; transition: background 0.2s, border-color 0.2s; }
+#imagination .play::before { content: ""; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+#imagination .play:hover { background: #fbe5e6; border-color: #e7a2a7; }
+#imagination .ghost-btn { border-radius: 999px; border-color: #dde1e6; padding: 9px 15px; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+#imagination .ghost-btn:hover { border-color: #c3c9d0; background: #f8f9fa; }
+#imagination .ghost-btn[aria-pressed="true"] { color: #a3000a; background: #fdf2f2; border-color: #f1c6c9; }
+#imagination .play:focus-visible, #imagination .ghost-btn:focus-visible, #imagination .opt:focus-visible { outline: 2px solid #c7000b; outline-offset: 2px; }
+#imagination .vtop { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 20px); }
+#imagination .vtag { display: inline-flex; align-items: center; gap: 7px; background: #c7000b; color: #fff; font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.01em; padding: 5px 13px 5px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(199, 0, 11, 0.22); }
+#imagination .vtag svg { flex: none; }
+#imagination .vcam { position: static; font-size: 0.76rem; color: var(--ink-2); background: rgba(255, 255, 255, 0.9);
+  padding: 4px 11px 4px 8px; border-radius: 999px; gap: 6px; }
+#imagination .vcam input { margin: 0; accent-color: #c7000b; }
+#imagination .optlab { font-size: 0.84rem; color: var(--muted); margin-right: 6px; }
+@media (min-width: 601px) and (max-width: 1100px) { #imagination .optlab .w { display: none; } }
+@media (max-width: 600px) { #imagination .optlab { flex-basis: 100%; margin-bottom: 2px; } }
+#imagination .opts { gap: 4px; margin-top: 16px; align-items: center; }
+#imagination .opt { width: 29px; height: 28px; border-radius: 7px; border: 1px solid #c3c9d0; background: #fff; color: var(--ink-2);
+  font: 600 0.76rem/1 var(--sans); transition: box-shadow 0.15s, background-color 0.15s, border-color 0.15s; }
+#imagination .opt:hover { border-color: #8a939c; }
+#imagination .opt.rej { color: #8a939c; background: transparent; border: 1px dashed #b3bac2; }
+#imagination .opt.rej:hover { border-color: #69737d; color: var(--ink-2); }
+#imagination .opt.exec { color: #fff; background: #c7000b; border-color: #c7000b; }
+#imagination .opt.sel { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink-2); }
+#imagination .opt.exec.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c7000b; }
+#imagination .optinfo { margin: 12px 0 0; min-height: 1.6em; font-size: 0.94rem; line-height: 1.55; color: var(--ink-2); }
+@media (max-width: 600px) { #imagination .optinfo { min-height: 3.2em; } }
+#imagination .vsay { position: absolute; left: 50%; top: 12px; transform: translate(-50%, -4px); z-index: 3; pointer-events: none;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid #e3e6ea; border-radius: 999px; padding: 6px 16px; font-size: 0.92rem;
+  font-weight: 600; color: var(--ink); white-space: nowrap; box-shadow: 0 2px 10px rgba(22, 25, 29, 0.08); opacity: 0;
+  transition: opacity 0.25s, transform 0.25s; }
+#imagination .vsay.on { opacity: 1; transform: translate(-50%, 0); }
+#imagination .viewer .hint, #imagination .vcam { transition: opacity 0.25s; }
+#imagination .viewer.intro .hint, #imagination .viewer.intro .vcam { opacity: 0; pointer-events: none; }
+#imagination .xmark { position: absolute; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; font: 700 17px/1 var(--sans);
+  color: #3d454e; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
+#imagination .opt { transition: background 0.3s, color 0.3s, border-color 0.3s; }
+#imagination .opt.pending, #imagination .opt.pending.exec, #imagination .opt.pending.rej { color: #b3bac2; background: #fff; border: 1px solid #e3e6ea; }
+#imagination .opt.nosel.sel, #imagination .opt.nosel.exec.sel { box-shadow: none; }
+@media (max-width: 600px) { #imagination .vsay { font-size: 0.86rem; padding: 5px 13px; top: 48px; } #imagination .viewer .hint { display: none; } }
+@media (max-width: 600px) {
+  #imagination .vlegend { position: static; max-width: none; border-radius: 0; background: #fff; border-top: 1px solid #e3e6ea; padding: 8px 12px; gap: 4px 12px; }
+}
+#results, #ablations { background: #f5f6f8; border-top: 0; padding-bottom: 64px; }
+#results + section, #ablations + section { border-top: 0; }
+:is(#results, #ablations) .lb { background: #fff; border-radius: 22px; padding: 34px 44px 26px; margin-top: 26px; }
+:is(#results, #ablations) .lbtabs { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: #f5f6f8; border-radius: 999px; padding: 3px; }
+:is(#results, #ablations) .lbtabs::-webkit-scrollbar { display: none; }
+:is(#results, #ablations) .lbtabs button { flex: none; border: 0; background: transparent; color: #3d454e; font: 500 14px/1 var(--sans); padding: 9px 16px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+:is(#results, #ablations) .lbtabs button:hover { color: #a3000a; }
+:is(#results, #ablations) .lbtabs button[aria-selected="true"] { background: #fdf2f2; color: #a3000a; box-shadow: inset 0 0 0 1px #f1c6c9; }
+:is(#results, #ablations) .lbsub { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0 8px; min-height: 30px; }
+:is(#results, #ablations) .lbdesc { font-size: 0.92rem; color: var(--muted); }
+:is(#results, #ablations) .lbchips { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(#results, #ablations) .lbchips button { border: 1px solid #e3e6ea; background: #fff; color: #69737d; font: 500 13px/1 var(--sans); padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+:is(#results, #ablations) .lbchips button:hover { color: #16191d; }
+:is(#results, #ablations) .lbchips button[aria-pressed="true"] { color: #16191d; border-color: #c9ced4; background: #f5f6f8; }
+:is(#results, #ablations) .lbrows { position: relative; overflow: hidden; transition: height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:is(#results, #ablations) .lbr { display: grid; grid-template-columns: 26px minmax(0, 300px) 1fr 64px; align-items: center; gap: 14px; padding: 5px 0; border-top: 1px solid #edf0f2; background: #fff; }
+:is(#results, #ablations) .lbr .rk { font: 700 14px/1 var(--sans); color: #8a929b; font-variant-numeric: tabular-nums; }
+:is(#results, #ablations) .lbr .nm { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+:is(#results, #ablations) .lbr .nm b { flex: none; font-weight: 600; font-size: 14.5px; color: #16191d; white-space: nowrap; }
+:is(#results, #ablations) .lbr .nm small { font-size: 12px; color: #8a929b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#results, #ablations) .lbr .bar { height: 10px; border-radius: 99px; background: #f1f3f5; overflow: hidden; }
+:is(#results, #ablations) .lbr .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #c9ced4; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:is(#results, #ablations) .lbr .val { text-align: right; font: 700 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: #16191d; }
+:is(#results, #ablations) .lbr.us .rk, :is(#results, #ablations) .lbr.us .val { color: #c7000b; }
+:is(#results, #ablations) .lbr.us .bar i { background: #c7000b; }
+:is(#results, #ablations) .lbr.leaving { opacity: 0; transition: opacity 0.28s; pointer-events: none; }
+:is(#results, #ablations) .lbfoot { margin-top: 4px; padding-top: 16px; border-top: 1px solid #edf0f2; }
+:is(#results, #ablations) .lbfoot b { display: block; font-size: 0.98rem; font-weight: 600; color: #16191d; }
+@media (prefers-reduced-motion: reduce) { :is(#results, #ablations) .lbrows, :is(#results, #ablations) .lbr, :is(#results, #ablations) .lbr .bar i { transition: none !important; } }
+@media (max-width: 900px) { :is(#results, #ablations) .lbtabs { display: flex; flex-wrap: wrap; border-radius: 20px; overflow: visible; } }
+@media (max-width: 480px) { :is(#results, #ablations) .lbr .nm small { display: none; } }
+@media (max-width: 760px) {
+  :is(#results, #ablations) .lb { padding: 24px 18px 18px; border-radius: 16px; }
+  :is(#results, #ablations) .lbr { grid-template-columns: 22px minmax(0, 1fr) 58px; grid-template-areas: "rk nm val" ". bar bar"; row-gap: 5px; column-gap: 12px; padding: 6px 0; }
+  :is(#results, #ablations) .lbr .nm { flex-wrap: wrap; row-gap: 1px; }
+  :is(#results, #ablations) .lbr .rk { grid-area: rk; } :is(#results, #ablations) .lbr .nm { grid-area: nm; } :is(#results, #ablations) .lbr .bar { grid-area: bar; } :is(#results, #ablations) .lbr .val { grid-area: val; }
+}
+#ablations { padding-top: 16px; }
+#ablations .lbr { grid-template-columns: minmax(0, 330px) 1fr 64px; }
+#ablations .lbr .nm b { flex: 0 1 auto; white-space: normal; }
+#ablations .lbr .bar { position: relative; }
+#ablations .lbr .bar i { position: relative; z-index: 1; }
+#ablations .lbr .bar u { position: absolute; top: 0; bottom: 0; width: 0; background: rgba(199, 0, 11, 0.16); opacity: 0; transition: opacity 0.6s; }
+#ablations .lbr .bar u.on { opacity: 1; }
+#ablations .lbr.loss .bar i { background: rgba(199, 0, 11, 0.24); }
+#ablations .lbr .b2 { display: grid; gap: 4px; }
+#ablations .lbr .b2 .bar { height: 8px; }
+#ablations .lbr .b2 .bar.o i { background: #c7000b; }
+#ablations .lbr .v2 { display: grid; gap: 4px; font-size: 13.5px; }
+#ablations .lbr .v2 em { font-style: normal; color: #c7000b; }
+#ablations .lbr .v2 em + em { color: #69737d; font-weight: 600; }
+#ablations .ablg { display: none; gap: 18px; font-size: 13px; color: #69737d; margin: 2px 0 8px; }
+#ablations .ablg.on { display: flex; }
+#ablations .ablg i { display: inline-block; width: 18px; height: 8px; border-radius: 99px; background: #c9ced4; margin-right: 7px; vertical-align: 1px; }
+#ablations .ablg i.o { background: #c7000b; }
+@media (prefers-reduced-motion: reduce) { #ablations .lbr .bar u { transition: none; } }
+@media (max-width: 760px) {
+  #ablations .lbr { grid-template-columns: minmax(0, 1fr) 58px; grid-template-areas: "nm val" "bar bar"; }
+  #ablations .lbr .b2 { grid-area: bar; }
+}
+.topbar .brand { display: inline-flex; align-items: center; gap: 8px; }
+.topbar .brand img { width: 20px; height: 20px; border-radius: 5px; }
+@media (max-width: 900px) { .topbar .brand { display: none; } }
+.rv { opacity: 0; transform: translateY(12px); }
+.rv.in { opacity: 1; transform: none; transition: opacity 0.8s ease var(--d, 0s), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+#contact h2 { margin-bottom: 0.4rem; }
+#contact .lede { margin: 0 0 16px; }
+#contact .mail { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; border: 1px solid #f1c6c9; background: #fdf2f2; color: #a3000a; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: background 0.2s, border-color 0.2s; }
+#contact .mail:hover { background: #fbe6e7; border-color: #e7a9ae; }
+.authors a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.35); transition: border-color 0.2s; }
+.authors a:hover { border-bottom-color: #fff; }
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;margin-top:20vh">
-  <h1>CodeWorld3D</h1>
-  <p>Project page coming soon.</p>
+<body>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="20" height="20">CodeWorld3D</a>
+  <nav aria-label="Sections">
+    <a href="#motivation">Motivation</a>
+    <a href="#method">Method</a>
+    <a href="#imagination">3D imagination</a>
+    <a href="#results">Results</a>
+    <a href="#ablations">Ablations</a>
+    <a href="#examples">Rollouts</a>
+    <a href="#citation">Citation</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Title">
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <video class="wallvid" id="wallvid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="static/video/hero_wall.mp4"></video>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <h1>CodeWorld3D</h1>
+    <p class="subtitle">Code as Generalizable Policy via Explicit 3D World Modeling and Imagination</p>
+    <p class="authors">
+      <span><a href="https://mehrdad-noori.github.io/" target="_blank" rel="noopener">Mehrdad Noori</a></span> <span>Sam Hosseini</span> <span>Hamidreza Dastmalchi<sup>†</sup></span> <span><a href="https://guilewu.github.io/" target="_blank" rel="noopener">Guile Wu</a></span>
+      <span>Xingxin Chen</span> <span>Tianhao Xie</span> <span>Dongfeng Bai</span> <span>Yingxue Zhang</span>
+    </p>
+    <p class="affil"><span>Huawei Noah's Ark Lab, Canada</span> <span><sup>†</sup>York University</span></p>
+    <div class="buttons">
+      <a class="btn" href="#" aria-disabled="true" title="arXiv link added when the paper is online">Paper (arXiv)</a>
+      <a class="btn" href="CodeWorld3D.pdf" target="_blank" rel="noopener">PDF</a>
+      <a class="btn primary" href="#imagination">Interactive 3D</a>
+      <a class="btn" href="#citation">BibTeX</a>
+    </div>
+  </div>
+</section>
+
+<div class="keynums" aria-label="Main results">
+  <div class="wrap">
+    <div class="kn-row">
+      <div class="kn" data-v="95.6"><div class="v num"><span class="cnt">95.6</span><small>%</small></div><div class="b">RoboTwin 2.0 clean</div></div>
+      <div class="kn" data-v="86.6"><div class="v num"><span class="cnt">86.6</span><small>%</small></div><div class="b">RoboTwin 2.0 random</div><div class="c">zero-shot</div></div>
+      <div class="kn" data-v="98.4"><div class="v num"><span class="cnt">98.4</span><small>%</small></div><div class="b">LIBERO</div></div>
+      <div class="kn" data-v="90.8"><div class="v num"><span class="cnt">90.8</span><small>%</small></div><div class="b">LIBERO-Plus</div><div class="c">zero-shot</div></div>
+      <div class="kn" data-v="72.0"><div class="v num"><span class="cnt">72.0</span><small>%</small></div><div class="b">LIBERO-PRO</div><div class="c">zero-shot</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="highlights">
+  <div class="wrap">
+    <h2>Highlights</h2>
+    <ul class="highlights">
+      <li><h3>Frozen code that generalizes</h3>
+        <p>The coding agent writes code within a framework we specify in advance, which avoids development overfitting.</p></li>
+      <li><h3>3D world modeling and imagination</h3>
+        <p>A code-based explicit 3D world model imagines each candidate action and rules out those that would fail.</p></li>
+      <li><h3>No LLM or agent at test time</h3>
+        <p>The coding agent works offline without demonstrations, and the code then runs frozen.</p></li>
+      <li><h3>Zero-shot state of the art</h3>
+        <p>On LIBERO-Plus, LIBERO-PRO and randomized RoboTwin&nbsp;2.0.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="motivation">
+  <div class="wrap">
+    <h2>Motivation</h2>
+    <div class="pdm2">
+      <div class="pp">
+        <svg class="pic" viewBox="0 0 240 120" role="img" aria-label="Model as policy: a network trained on demonstrations controls the robot."><g class="f"><rect class="ds" x="12" y="48" width="26" height="18" rx="3"/><rect class="ds" x="16" y="44" width="26" height="18" rx="3"/><rect class="ds" x="20" y="40" width="26" height="18" rx="3"/><path class="ds" d="M30 45 L37 49 L30 53 Z"/></g><path class="d" pathLength="1" d="M50 55 H60"/><path class="d" pathLength="1" d="M54.7 52.2 L60 55 L54.7 57.8"/><path class="d e" pathLength="1" d="M70 44 L88 36"/><path class="d e" pathLength="1" d="M70 44 L88 55"/><path class="d e" pathLength="1" d="M70 44 L88 74"/><path class="d e" pathLength="1" d="M70 66 L88 36"/><path class="d e" pathLength="1" d="M70 66 L88 55"/><path class="d e" pathLength="1" d="M70 66 L88 74"/><path class="d e" pathLength="1" d="M88 36 L106 44"/><path class="d e" pathLength="1" d="M88 36 L106 66"/><path class="d e" pathLength="1" d="M88 55 L106 44"/><path class="d e" pathLength="1" d="M88 55 L106 66"/><path class="d e" pathLength="1" d="M88 74 L106 44"/><path class="d e" pathLength="1" d="M88 74 L106 66"/><circle class="d j" pathLength="1" cx="70" cy="44" r="4"/><circle class="d j" pathLength="1" cx="70" cy="66" r="4"/><circle class="d j" pathLength="1" cx="88" cy="36" r="4"/><circle class="d j" pathLength="1" cx="88" cy="55" r="4"/><circle class="d j" pathLength="1" cx="88" cy="74" r="4"/><circle class="d j" pathLength="1" cx="106" cy="44" r="4"/><circle class="d j" pathLength="1" cx="106" cy="66" r="4"/><path class="d" pathLength="1" d="M116 55 H138"/><path class="d" pathLength="1" d="M132.7 52.2 L138 55 L132.7 57.8"/><path class="gnd f" d="M126 112 H236"/><rect class="d o" pathLength="1" x="138" y="100" width="12" height="12" rx="1.5"/><path class="d" pathLength="1" d="M194 112 V106 H214 V112"/><path class="d" pathLength="1" d="M202 96 L192 70"/><path class="d" pathLength="1" d="M186 65 L170 62"/><circle class="d j" pathLength="1" cx="204" cy="100" r="4.5"/><circle class="d j" pathLength="1" cx="190" cy="66" r="4"/><circle class="d j" pathLength="1" cx="166" cy="62" r="3"/><path class="d" pathLength="1" d="M166 65 V70 M158 70 H174 M158 70 V79 L161 82 M174 70 V79 L171 82"/></svg>
+        <h3>Model as policy</h3>
+        <ul class="tags"><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>No LLM calls</li><li class="no"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg><span class="sr">drawback: </span>Limited generalization</li><li class="no"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg><span class="sr">drawback: </span>Training/data cost</li></ul>
+      </div>
+      <div class="pp">
+        <svg class="pic" viewBox="0 0 240 120" role="img" aria-label="Agent as policy: an LLM controls the robot in a loop at test time."><path class="d" pathLength="1" d="M36 34 H94 Q102 34 102 42 V64 Q102 72 94 72 H52 L42 81 L44 72 H36 Q28 72 28 64 V42 Q28 34 36 34 Z"/><text class="bt f" x="65" y="57.5" text-anchor="middle">LLM</text><path class="d" pathLength="1" d="M106 42 C122 28 142 32 150 48"/><path class="d" pathLength="1" d="M150.2 42.0 L150 48 L145.1 44.5"/><path class="d" pathLength="1" d="M152 88 C142 104 118 102 108 78"/><path class="d" pathLength="1" d="M107.4 84.0 L108 78 L112.6 81.8"/><path class="gnd f" d="M126 112 H236"/><rect class="d o" pathLength="1" x="138" y="100" width="12" height="12" rx="1.5"/><path class="d" pathLength="1" d="M194 112 V106 H214 V112"/><path class="d" pathLength="1" d="M202 96 L192 70"/><path class="d" pathLength="1" d="M186 65 L170 62"/><circle class="d j" pathLength="1" cx="204" cy="100" r="4.5"/><circle class="d j" pathLength="1" cx="190" cy="66" r="4"/><circle class="d j" pathLength="1" cx="166" cy="62" r="3"/><path class="d" pathLength="1" d="M166 65 V70 M158 70 H174 M158 70 V79 L161 82 M174 70 V79 L171 82"/></svg>
+        <h3>Agent as policy</h3>
+        <ul class="tags"><li class="no"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg><span class="sr">drawback: </span>Test-time LLM cost</li><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>Good generalization</li><li class="mid"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 7h7"/></svg><span class="sr">depends on the method: </span>May use demonstrations</li></ul>
+      </div>
+      <div class="pp">
+        <svg class="pic" viewBox="0 0 240 120" role="img" aria-label="Code as policy: an LLM writes a program once, and the program controls the robot."><path class="offb f" d="M16 12 H40 Q46 12 46 18 V28 Q46 34 40 34 H34 L24 43 L26 34 H16 Q10 34 10 28 V18 Q10 12 16 12 Z"/><text class="bt m f" x="28" y="27.5" text-anchor="middle" style="font-size:10.5px">LLM</text><path class="off f" d="M34 43 C38 50 46 52 54 52"/><path class="offh f" d="M50.6 49.7 L55 52 L50.6 54.3"/><path class="d o" pathLength="1" d="M58 30 H86 L98 42 V100 H58 Z"/><path class="d" pathLength="1" d="M86 30 V42 H98"/><path class="d cl" pathLength="1" d="M64 52 H84"/><path class="d cl" pathLength="1" d="M70 60 H92"/><path class="d cl" pathLength="1" d="M70 68 H86"/><path class="d cl" pathLength="1" d="M64 76 H90"/><path class="d cl" pathLength="1" d="M70 84 H82"/><path class="d cl" pathLength="1" d="M64 92 H78"/><path class="d" pathLength="1" d="M108 62 H136"/><path class="d" pathLength="1" d="M130.7 59.2 L136 62 L130.7 64.8"/><path class="gnd f" d="M126 112 H236"/><rect class="d o" pathLength="1" x="138" y="100" width="12" height="12" rx="1.5"/><path class="d" pathLength="1" d="M194 112 V106 H214 V112"/><path class="d" pathLength="1" d="M202 96 L192 70"/><path class="d" pathLength="1" d="M186 65 L170 62"/><circle class="d j" pathLength="1" cx="204" cy="100" r="4.5"/><circle class="d j" pathLength="1" cx="190" cy="66" r="4"/><circle class="d j" pathLength="1" cx="166" cy="62" r="3"/><path class="d" pathLength="1" d="M166 65 V70 M158 70 H174 M158 70 V79 L161 82 M174 70 V79 L171 82"/></svg>
+        <h3>Code as policy</h3>
+        <ul class="tags"><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>No test-time LLM cost</li><li class="no"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg><span class="sr">drawback: </span>Limited generalization</li><li class="mid"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 7h7"/></svg><span class="sr">depends on the method: </span>May use demonstrations</li></ul>
+      </div>
+      <div class="pp ours">
+        <svg class="pic" viewBox="0 0 240 120" role="img" aria-label="CodeWorld3D: an LLM writes a program once; the program models the scene explicitly in 3D and imagines its action before the robot moves."><path class="offb f" d="M16 12 H40 Q46 12 46 18 V28 Q46 34 40 34 H34 L24 43 L26 34 H16 Q10 34 10 28 V18 Q10 12 16 12 Z"/><text class="bt m f" x="28" y="27.5" text-anchor="middle" style="font-size:10.5px">LLM</text><path class="off f" d="M34 43 C38 50 46 52 54 52"/><path class="offh f" d="M50.6 49.7 L55 52 L50.6 54.3"/><path class="d o cw" pathLength="1" d="M58 30 H86 L98 42 V100 H58 Z"/><path class="d cw" pathLength="1" d="M86 30 V42 H98"/><path class="d cl cw" pathLength="1" d="M64 52 H84"/><path class="d cl cw" pathLength="1" d="M70 60 H92"/><path class="d cl cw" pathLength="1" d="M70 68 H86"/><path class="d cl cw" pathLength="1" d="M64 76 H90"/><path class="d cl cw" pathLength="1" d="M70 84 H82"/><path class="d cl cw" pathLength="1" d="M64 92 H78"/><path class="d" pathLength="1" d="M108 62 H128"/><path class="d" pathLength="1" d="M122.7 59.2 L128 62 L122.7 64.8"/><path class="fl f" d="M120 120 H222 L240 102 H138 Z"/><path class="flg f" d="M129 111 H231 M154 120 L172 102 M188 120 L206 102"/><g class="ax f"><path d="M222 38 V18 M222 38 L208 46 M222 38 L236 46"/><path d="M219 22 L222 17 L225 22 M212.5 41 L207.5 46.5 L214.6 46.6 M229.4 46.6 L236.5 46.5 L231.5 41"/></g><text class="axl f" x="222" y="12" text-anchor="middle">z</text><text class="axl f" x="202" y="53" text-anchor="middle">x</text><text class="axl f" x="242" y="53" text-anchor="middle">y</text><path class="d o cw" pathLength="1" d="M134 96 H150 V112 H134 Z"/><path class="d cw" pathLength="1" d="M134 96 L140 90 H156 L150 96 M150 112 L156 106 V90"/><path class="ghost f" d="M204 100 L186 76 L145 80 M145 80 V84 M135 84 H155 M135 84 V92 L137 94 M155 84 V92 L153 94"/><path class="d" pathLength="1" d="M194 112 V106 H214 V112"/><path class="d" pathLength="1" d="M202 96 L192 70"/><path class="d" pathLength="1" d="M186 65 L170 62"/><circle class="d j" pathLength="1" cx="204" cy="100" r="4.5"/><circle class="d j" pathLength="1" cx="190" cy="66" r="4"/><circle class="d j" pathLength="1" cx="166" cy="62" r="3"/><path class="d" pathLength="1" d="M166 65 V70 M158 70 H174 M158 70 V79 L161 82 M174 70 V79 L171 82"/></svg>
+        <h3>CodeWorld3D <span class="me">(ours)</span></h3>
+        <ul class="tags"><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>No test-time LLM cost</li><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>Good generalization</li><li class="yes"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg><span class="sr">advantage: </span>No demonstrations</li></ul>
+      </div>
+    </div>
+    <div class="why">
+      <div>
+        <h3>Why code as policy breaks</h3>
+        <p>A coding agent stops at the first program that works on the scenes it sees, so the program silently
+          overfits to those scenes (<em>development overfitting</em>).</p>
+        <div class="cmprow"><button class="cmp glow" id="cmpbtn" type="button" aria-pressed="false" aria-controls="barchart"><i class="sw" aria-hidden="true"></i><span>Click here to compare with ours</span></button></div>
+      </div>
+      <figure>
+        <svg id="barchart" viewBox="0 17 352 239" role="img" aria-label="Success rate of ASPIRE (code as policy): 98.1% on clean LIBERO; zero-shot on LIBERO-Plus: noise 43.0%, camera 0.3%."></svg>
+        <figcaption>Success (%) on clean LIBERO and, zero-shot, on the two LIBERO-Plus categories where ASPIRE
+          drops most. <span id="cmpcap">ASPIRE was developed on clean LIBERO only.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="method">
+  <div class="wrap">
+    <h2>How CodeWorld3D works</h2>
+    <p class="lede f2lede">We specify a high-level framework in advance, focused on explicit 3D world modeling and imagination,
+      and the coding agent writes the low-level code within it.</p>
+    <div class="tabs f2tabs glow" role="tablist" aria-label="Overview figure">
+      <button class="tab" role="tab" type="button" aria-selected="true" data-v="anim">Animated</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" data-v="paper">Paper figure</button>
+    </div>
+    <figure class="f2">
+      <div class="f2-scroll"><div class="f2-stage">
+        <svg id="f2anim" viewBox="0 0 2400 1142" role="img" aria-label="Animated overview of CodeWorld3D. Offline improvement ends by freezing the code. At test time the frozen code grounds the objects it names in 3D, runs a per-task program over a shared library, imagines the options of a choice point in a 3D copy of the scene, acts on the selected option and checks the result with new depth."></svg>
+        <a href="static/img/fig/method.webp" class="figlink f2-paper" tabindex="-1"><img src="static/img/fig/method.webp" alt="CodeWorld3D overview: perception and grounding, 3D code policy, code-based explicit 3D world modeling, and offline improvement" width="2400" height="1142" loading="lazy"></a>
+      </div></div>
+      <figcaption><span class="f2-enl">Click to enlarge.</span><span class="f2-swipe">Swipe sideways to see the whole figure.</span></figcaption>
+    </figure>
+    <div class="parts" id="parts">
+      <div class="part" data-k="1" tabindex="0" style="--i: 0">
+        <h3><span class="pn" aria-hidden="true">1</span><span>Perception and grounding</span></h3>
+        <p class="what">Turns the RGB-D views into one 3D scene of objects.</p>
+        <p class="why">The program sees 3D objects, not pixels, so camera, lighting and background changes reach it only through this step.</p>
+      </div>
+      <div class="part" data-k="2" tabindex="0" style="--i: 1">
+        <h3><span class="pn" aria-hidden="true">2</span><span>3D code policy</span></h3>
+        <p class="what">One program per task, built on a shared skill library.</p>
+        <p class="why">Decisions that depend on the scene, such as which grasp, are choice points, made anew in every scene.</p>
+      </div>
+      <div class="part" data-k="3" tabindex="0" style="--i: 2">
+        <h3><span class="pn" aria-hidden="true">3</span><span>Code-based explicit 3D world modeling</span></h3>
+        <p class="what">A world model written as code, not learned.</p>
+        <p class="why">It imagines each option before acting, and new depth checks the result afterwards. The code doesn’t assume that an action will work, or that it worked.</p>
+      </div>
+      <div class="part" data-k="4" tabindex="0" style="--i: 3">
+        <h3><span class="pn" aria-hidden="true">4</span><span>Offline improvement</span></h3>
+        <p class="what">In Stage&nbsp;1, the coding agent masters the clean development tasks.</p>
+        <p class="why">In Stage&nbsp;2, it removes the assumptions its code made about them. Then the code is frozen: no agent runs at test time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="imagination">
+  <div class="wrap">
+    <h2>Visualization of 3D world modeling and imagination</h2>
+    <p class="lede f2lede">Four LIBERO-Plus test episodes (three from the paper’s Fig.&nbsp;3), each at one choice point. The 3D view replays the imagined motion in step with the episode video. Click a gripper to see why it was kept or rejected.</p>
+    <div class="tabs" role="tablist" id="eptabs">
+      <button class="tab" role="tab" data-ep="camera" aria-selected="true">Camera</button>
+      <button class="tab" role="tab" data-ep="layout" aria-selected="false">Layout</button>
+      <button class="tab" role="tab" data-ep="robot" aria-selected="false">Robot</button>
+      <button class="tab" role="tab" data-ep="lighting" aria-selected="false">Lighting</button>
+    </div>
+    <div class="imagine">
+      <div class="side">
+        <div>
+          <p class="task" id="ep-task">“pick up the ketchup and place it in the basket”</p>
+          <div class="obs paused" tabindex="0" role="button" aria-label="Play the episode video"><video id="ep-vid" muted loop playsinline preload="none" poster="static/img/frames/camera_input.webp" width="480" height="480"></video><span class="vstate" aria-hidden="true"></span><span class="cap" id="ep-obs-cap">what the robot sees, step 0</span></div>
+          <div class="strip" id="ep-strip" aria-label="Keyframes of the episode"></div>
+        </div>
+      </div>
+      <div>
+        <div class="viewer" id="viewer">
+          <canvas id="v3d" aria-label="Interactive 3D view of the scene and the imagined grasps"></canvas>
+          <span class="hint">drag to rotate · click a gripper</span>
+<div class="vtop"><span class="vtag"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6 14 5v6L8 14.4 2 11V5z M2 5l6 3.4L14 5 M8 8.4v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Imagination in 3D</span><label class="check vcam"><input type="checkbox" id="showcam" checked> estimated camera</label></div>
+<div class="vlegend" aria-hidden="true"><span><i class="lg exec"></i>executed</span><span><i class="lg kept"></i>feasible</span><span><i class="lg x">✗</i>rejected</span><span><i class="lg end"></i>imagined end position</span></div>
+<div class="vsay" id="vsay" aria-live="polite"></div>
+        </div>
+        <div class="vbar">
+          <button class="play" id="replay" type="button">Replay</button>
+          <button class="ghost-btn" id="camview" type="button" aria-pressed="false" title="View the 3D scene from the camera pose the code estimated">Camera view</button>
+        </div>
+<div class="opts" id="opts" aria-label="Imagined candidates"></div>
+        <p class="optinfo" id="optinfo"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="lb" id="lb">
+      <div class="lbtabs" role="tablist" aria-label="Benchmark">
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="libero">LIBERO</button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="lbrows" data-v="plus">LIBERO → Plus</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="pro">LIBERO → PRO</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2c">RoboTwin 2.0 clean → clean</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="lbrows" data-v="c2r">RoboTwin 2.0 clean → random</button>
+      </div>
+      <div class="lbsub"><span class="lbdesc" id="lbdesc"></span><div class="lbchips" id="lbchips" role="group" aria-label="Breakdown"></div></div>
+      <div class="lbrows" id="lbrows" role="list" aria-live="polite"></div>
+      <div class="lbfoot"><b id="lbdelta"></b></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="ablations">
+  <div class="wrap">
+    <h2>Ablations</h2>
+    <div class="lb" id="ab">
+      <div class="lbtabs" role="tablist" aria-label="Ablation">
+        <button type="button" role="tab" aria-selected="true" aria-controls="abrows" data-v="parts">Components</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="abrows" data-v="rank">Ranking</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="abrows" data-v="budget">Budget</button>
+      </div>
+      <div class="lbsub"><span class="lbdesc" id="abdesc"></span><div class="lbchips" id="abchips" role="group" aria-label="Scenes"></div></div>
+      <div class="ablg" id="ablg"><span><i class="o"></i>CodeWorld3D (ours)</span><span><i></i>ASPIRE</span></div>
+      <div class="lbrows" id="abrows" role="list" aria-live="polite"></div>
+      <div class="lbfoot"><b id="abfoot"></b></div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>Zero-shot rollouts</h2>
+    <p class="narrow">Solved LIBERO-Plus and randomized RoboTwin&nbsp;2.0 test episodes. Each video is one whole episode,
+      run again with the frozen code.</p>
+    <div class="tabs" role="tablist" id="galtabs"></div>
+    <div class="gal-grid" id="gallery"></div>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copybib">Copy</button>
+<pre id="bibtex">@misc{noori2026codeworld3d,
+  title  = {CodeWorld3D: Code as Generalizable Policy via Explicit 3D World Modeling and Imagination},
+  author = {Noori, Mehrdad and Hosseini, Sam and Dastmalchi, Hamidreza and Wu, Guile and
+            Chen, Xingxin and Xie, Tianhao and Bai, Dongfeng and Zhang, Yingxue},
+  year   = {2026},
+  note   = {Project page: https://codeworld3d.github.io}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p class="lede">Questions and comments about the paper are welcome.</p>
+    <a class="mail" id="mail" href="#contact" data-u="me.noori.1994" data-d="gmail.com"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>me.noori.1994 [at] gmail.com</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">CodeWorld3D · Huawei Noah's Ark Lab, Canada · York University</div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<script>window.CW_CHART_COLORS = { ours: "#c7000b", code: "#4b535c" };</script>
+<script src="main.js" defer></script>
+<script src="fig2.js" defer></script>
+<script type="module" src="viewer.js"></script>
+<script>
+(function () {
+  "use strict";
+  const svg = document.getElementById("barchart");
+  if (!svg) return;
+  const NS = "http://www.w3.org/2000/svg", FONT = "Inter, Helvetica Neue, Arial, sans-serif";
+  const INK = "#16191d", INK2 = "#3d454e", MUTED = "#69737d";
+  const ASP = { cap: "#4b535c", tint: "#e2e5e8" }, OURS = { cap: "#c7000b", tint: "#f6d4d6" };
+  function el(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
+  function tx(x, y, str, a, p) { const t = el("text", Object.assign({ x: x, y: y, "font-family": FONT }, a), p); t.textContent = str; return t; }
+  function tip(e, str) { const t = document.createElementNS(NS, "title"); t.textContent = str; e.appendChild(t); }
+  const BASE = 222, H = 138, X0 = 40, X1 = 348;
+  [0, 25, 50, 75, 100].forEach((v) => {
+    const y = BASE - H * v / 100;
+    el("line", { x1: X0, x2: X1, y1: y, y2: y, stroke: v ? "#eceef1" : "#c9cfd6", "stroke-width": 1 });
+    tx(X0 - 7, y + 4, String(v), { "text-anchor": "end", "font-size": 12, fill: MUTED });
+  });
+  const cats = [
+    { name: "Clean", cx: 100, a: 98.1, o: 98.4, grp: 0 },
+    { name: "Noise", cx: 224, a: 43.0, o: 86.2, grp: 1 },
+    { name: "Camera", cx: 304, a: 0.3, o: 83.4, grp: 1 },
+  ];
+  const LAB = { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: INK, stroke: "#fff", "stroke-width": 4, "stroke-linejoin": "round", "paint-order": "stroke" };
+  function bar(col) { const g = el("g", {}); return { g: g, body: el("rect", { fill: col.tint }, g), top: el("rect", { height: 3, rx: 1.5, fill: col.cap }, g) }; }
+  cats.forEach((c) => {
+    tx(c.cx, BASE + 22, c.name, { "text-anchor": "middle", "font-size": 13.5, "font-weight": 600, fill: INK2 });
+    const what = c.name.toLowerCase() + (c.grp ? " (zero-shot)" : "");
+    c.A = bar(ASP); tip(c.A.g, "ASPIRE, " + what + ": " + c.a.toFixed(1) + "%");
+    c.O = bar(OURS); tip(c.O.g, "CodeWorld3D (ours), " + what + ": " + c.o.toFixed(1) + "%");
+  });
+  cats.forEach((c) => { c.A.lab = tx(0, 0, "", LAB); c.O.lab = tx(0, 0, "", LAB); });
+  function place(b, x, w, v) {
+    const y = Math.min(BASE - H * v / 100, BASE - 3);
+    for (const r of [b.body, b.top]) { r.setAttribute("x", x); r.setAttribute("width", w); r.setAttribute("y", y); }
+    b.body.setAttribute("height", BASE - y);
+    b.lab.setAttribute("x", x + w / 2); b.lab.setAttribute("y", y - 7); b.lab.textContent = v.toFixed(1);
+  }
+  const bracket = el("path", { fill: "none", stroke: "#8a939c", "stroke-width": 1.4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const link = el("path", { fill: "none", stroke: INK2, "stroke-width": 1.6, "stroke-linecap": "round", pathLength: 1 });
+  const head = el("path", { fill: "none", stroke: INK2, "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const zs = tx(0, 0, "zero-shot", { "text-anchor": "middle", "font-size": 13, "font-weight": 600, "font-style": "italic", fill: INK2 });
+  const ARC = { S: [[120, 78], [150, 66], [234, 66], [264, 98]], P: [[134, 68], [162, 54], [236, 54], [264, 70]] };
+  const BR = { S: [204, 324, 104], P: [197, 331, 76] }, ZS = { S: [191, 62], P: [199, 49] };
+  function legend(col, label) {
+    const g = el("g", {});
+    el("rect", { x: 0, y: -9.5, width: 13, height: 10, fill: col.tint }, g);
+    el("rect", { x: 0, y: -9.5, width: 13, height: 3, rx: 1.5, fill: col.cap }, g);
+    return { g: g, t: tx(19, 0, label, { "font-size": 12, "font-weight": 600, fill: INK2 }, g) };
+  }
+  const lgA = legend(ASP, "ASPIRE (code as policy)"), lgO = legend(OURS, "CodeWorld3D (ours)");
+  let wA = 0, wO = 0;
+  const measure = () => { wA = 19 + lgA.t.getComputedTextLength(); wO = 19 + lgO.t.getComputedTextLength(); render(); };
+
+  const st = { clean: 0, link: 0, right: 0, m: 0, og: [0, 0, 0, 0], leg: 0 };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function render() {
+    const m = st.m;
+    cats.forEach((c, i) => {
+      const ga = c.grp ? st.right : st.clean;
+      place(c.A, lerp(c.cx - 14, c.cx - 25, m), lerp(28, 20, m), c.a * ga);
+      c.A.lab.style.opacity = ga > 0 ? 1 : 0;
+      const go = st.og[i];
+      place(c.O, c.cx + 5, 20, c.o * go);
+      c.O.g.style.opacity = go > 0 ? 1 : 0;
+      c.O.lab.style.opacity = Math.min(1, go * 2);
+    });
+    const P = ARC.S.map((q, k) => [lerp(q[0], ARC.P[k][0], m), lerp(q[1], ARC.P[k][1], m)]);
+    link.setAttribute("d", `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`);
+    const [x, y] = P[3], dx = x - P[2][0], dy = y - P[2][1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, a = 0.49, L = 7;
+    const wing = (sg) => [x - L * (ux * Math.cos(sg * a) - uy * Math.sin(sg * a)), y - L * (ux * Math.sin(sg * a) + uy * Math.cos(sg * a))].map((v) => v.toFixed(1));
+    head.setAttribute("d", `M${wing(1)} L${x.toFixed(1)} ${y.toFixed(1)} L${wing(-1)}`);
+    const bx0 = lerp(BR.S[0], BR.P[0], m), bx1 = lerp(BR.S[1], BR.P[1], m), by = lerp(BR.S[2], BR.P[2], m);
+    bracket.setAttribute("d", `M${bx0} ${by + 6} V${by} H${bx1} V${by + 6}`);
+    zs.setAttribute("x", lerp(ZS.S[0], ZS.P[0], m)); zs.setAttribute("y", lerp(ZS.S[1], ZS.P[1], m));
+    link.style.strokeDasharray = 1; link.style.strokeDashoffset = 1 - st.link;
+    head.style.opacity = st.link >= 1 ? 1 : 0;
+    bracket.style.opacity = Math.max(0, Math.min(1, (st.link - 0.6) / 0.4));
+    zs.style.opacity = Math.max(0, Math.min(1, (st.link - 0.4) / 0.6));
+    lgA.g.setAttribute("transform", `translate(${(X1 - wA).toFixed(1)} 29)`);
+    lgO.g.setAttribute("transform", `translate(${(X1 - wA - 16 - wO + (1 - st.leg) * 10).toFixed(1)} 29)`);
+    lgO.g.style.opacity = st.leg;
+  }
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3), easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const clamp01 = (t) => Math.max(0, Math.min(1, t));
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let introRaf = 0, introDone = false;
+  function finishIntro() { introDone = true; cancelAnimationFrame(introRaf); if (io) io.disconnect(); st.clean = st.link = st.right = 1; }
+  function intro() {
+    const t0 = performance.now();
+    (function step() {
+      if (introDone) return;
+      const ms = performance.now() - t0;
+      st.clean = easeOut(clamp01(ms / 900)); st.link = easeOut(clamp01((ms - 900) / 700)); st.right = easeOut(clamp01((ms - 1600) / 1000));
+      render();
+      if (ms < 2650) introRaf = requestAnimationFrame(step); else introDone = true;
+    })();
+  }
+  let io = null;
+  if (still || !("IntersectionObserver" in window)) { st.clean = st.link = st.right = 1; introDone = true; }
+  else {
+    io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); intro(); } }, { threshold: 0.5 });
+    io.observe(svg);
+  }
+
+  const btn = document.getElementById("cmpbtn"), cap = document.getElementById("cmpcap");
+  function stopGlow() { if (btn) btn.classList.remove("glow"); }
+  const LBL = { off: "Success rate of ASPIRE (code as policy): 98.1% on clean LIBERO; zero-shot on LIBERO-Plus: noise 43.0%, camera 0.3%.",
+    on: "Success rate, ASPIRE (code as policy) vs CodeWorld3D (ours): clean LIBERO 98.1 vs 98.4; zero-shot on LIBERO-Plus: noise 43.0 vs 86.2, camera 0.3 vs 83.4 (%)." };
+  let on = false, raf = 0;
+  function toggle() {
+    on = !on;
+    stopGlow();
+    if (!introDone) finishIntro();
+    btn.setAttribute("aria-pressed", String(on));
+    btn.querySelector("span").textContent = on ? "Hide ours" : "Click here to compare with ours";
+    if (cap) cap.textContent = on ? "Both were developed on clean LIBERO only." : "ASPIRE was developed on clean LIBERO only.";
+    svg.setAttribute("aria-label", on ? LBL.on : LBL.off);
+    cancelAnimationFrame(raf);
+    const from = { m: st.m, leg: st.leg, og: st.og.slice() };
+    const plan = on
+      ? [["m", -1, 1, 0, 450, easeIO], ["leg", -1, 1, 250, 400, easeOut]].concat(cats.map((c, i) => ["og", i, 1, 320 + i * 110, 700, easeOut]))
+      : [["leg", -1, 0, 0, 300, easeIO], ["m", -1, 0, 330, 450, easeIO]].concat(cats.map((c, i) => ["og", i, 0, (cats.length - 1 - i) * 40, 380, easeIO]));
+    if (still) { plan.forEach(([k, i, v]) => { if (i < 0) st[k] = v; else st[k][i] = v; }); render(); return; }
+    const t0 = performance.now(), end = Math.max(...plan.map((q) => q[3] + q[4]));
+    (function step() {
+      const ms = performance.now() - t0;
+      plan.forEach(([k, i, v, d, du, ez]) => {
+        const f = i < 0 ? from[k] : from[k][i], val = lerp(f, v, ez(clamp01((ms - d) / du)));
+        if (i < 0) st[k] = val; else st[k][i] = val;
+      });
+      render();
+      if (ms < end) raf = requestAnimationFrame(step);
+    })();
+  }
+  if (btn) btn.addEventListener("click", toggle);
+  measure();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  const sec = document.getElementById("motivation"), grid = sec && sec.querySelector(".pdm2");
+  if (!grid) return;
+  grid.querySelectorAll(".pp").forEach((el, i) => el.style.setProperty("--i", i));
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("IntersectionObserver" in window)) return;
+  sec.classList.add("pre");
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { sec.classList.add("go"); io.disconnect(); }
+  }, { threshold: 0.35 });
+  io.observe(grid);
+})();
+</script>
+<script>
+(function () {
+  const root = document.getElementById("lb");
+  if (!root) return;
+  const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const M = {
+    univla: ["UniVLA", "m"], pi0fast: ["π<sub>0</sub>-FAST", "m"], oft: ["OpenVLA-OFT", "m"], fasterwam: ["Faster-WAM", "m"],
+    imagewam: ["ImageWAM", "m"], cosmos: ["Cosmos-Policy", "m"], pi05: ["π<sub>0.5</sub>", "m"], ervla: ["ERVLA", "m"],
+    sawam: ["SA-WAM", "m"], counteralign: ["CounterAlign", "m"], vpp2: ["VPP2", "m"], dreamzero: ["DreamZero", "m"],
+    egoscale: ["EgoScale", "m"], wla: ["WLA", "m"], cloudrobo: ["CloudRobo-WM", "m"], pica: ["PICA-WAM", "m"],
+    go3: ["GO-3 (GE-Act 2.0)", "m"], sear: ["SEAR", "c"], rho: ["RHO", "c"], aspire: ["ASPIRE", "c"],
+    aspirer: ["ASPIRE + our router", "c"], aw0: ["AW-0", "c", "Code as policy, from a trained model"],
+    aw0h: ["AW-0 (hybrid)", "c", "Code as policy, from a trained model"], ours: ["CodeWorld3D", "o"],
+    patchwam: ["PatchWAM", "n", "trained on LIBERO-Plus data"], roboharness: ["RoboHarness", "n", "ground-truth simulator state"],
+    capx: ["CaP-X", "n"], harnessvla: ["HarnessVLA", "n"], openrua: ["OpenRUA", "n"],
+    robodawn: ["RoboDawn", "n"], robodawn1: ["RoboDawn, 1 demo", "n"], wicl: ["RoboScript (WICL)", "n"],
+  };
+  const SUB = { m: "Model as policy", c: "Code as policy", o: "Code as policy (ours)" };
+  const LP = {
+    univla: [95.2, 1.8, 46.2, 69.6, 69.0, 81.0, 21.2, 31.9, 42.9], pi0fast: [85.5, 65.1, 21.6, 61.0, 73.2, 73.2, 74.4, 68.8, 61.6],
+    oft: [97.1, 56.4, 31.9, 79.5, 88.7, 93.3, 75.8, 74.2, 69.6], fasterwam: [98.3, 76.5, 58.3, 90.9, 94.2, 60.7, 84.6, 81.7, 78.3],
+    imagewam: [98.4, 80.8, 50.3, 91.4, 98.1, 85.5, 93.8, 80.5, 82.2], cosmos: [98.5, 75.8, 63.3, 81.7, 96.5, 88.9, 92.7, 82.2, 82.2],
+    pi05: [96.9, 76.0, 75.9, 85.8, 96.9, 95.9, 88.9, 86.6, 85.7], ervla: [null, 77.2, 75.3, 87.1, 95.1, 94.7, 92.3, 86.4, 86.2],
+    sawam: [98.4, null, null, null, null, null, null, null, 86.6], sear: [94.4, null, null, null, null, null, null, null, null],
+    aspire: [98.1, 0.3, 95.4, 62.1, 90.2, 90.1, 43.0, 82.2, 63.6], aspirer: [98.1, 0.3, 95.4, 69.0, 90.2, 90.1, 43.0, 82.2, 64.7],
+    ours: [98.4, 83.4, 99.2, 90.2, 98.3, 98.6, 86.2, 84.2, 90.8],
+    patchwam: [null, 97.9, 71.0, 89.1, 98.5, 96.9, 97.9, 92.3, 91.5], roboharness: [98.7, 87.6, 90.4, 97.0, 97.4, 97.1, 90.3, 86.8, 91.9],
+  };
+  const PRO = {
+    oft: [6.8, 4.8, 1.3, 0.0, 4.3, 3.2], pi05: [49.8, 14.6, 27.7, 13.2, 30.7, 26.3], counteralign: [61.5, 38.5, 43.5, 20.0, 47.8, 40.9],
+    vpp2: [56.0, 52.5, 46.0, 25.5, 51.5, 45.0], rho: [57.3, 24.7, 53.1, null, 45.0, null], aspire: [37.9, 36.1, 31.8, 29.1, 35.3, 33.7],
+    aspirer: [73.0, 76.4, 31.8, 29.1, 60.4, 52.6], ours: [86.0, 99.0, 31.0, 46.0, 72.0, 65.5],
+    capx: [13.0, 20.0, 21.5, null, 18.2, null], harnessvla: [87.0, 89.0, 87.0, 66.5, 87.7, 82.4], openrua: [99.0, 97.5, 79.0, 72.5, 91.8, 87.0],
+  };
+  const RT = {
+    dreamzero: [33.6, 17.6], egoscale: [26.2, 2.9], wla: [64.8, 3.6], pi05: [70.7, 46.0], cloudrobo: [88.9, 75.0], pica: [90.7, 74.7],
+    go3: [88.5, 81.5], aw0: [80.8, 20.6], aw0h: [63.1, 29.2], ours: [95.6, 86.6], robodawn: [null, 53.2], robodawn1: [null, 73.6], wicl: [83.6, 83.2],
+  };
+  const V = {
+    libero: { t: LP, d: "Clean scenes · 40 tasks × 50 initial states", chips: [["LIBERO", 0]] },
+    plus: { t: LP, d: "Zero-shot · all 10,030 perturbed episodes",
+      dd: { 1: "Zero-shot · camera-viewpoint episodes", 2: "Zero-shot · robot initial-state episodes", 3: "Zero-shot · language-instruction episodes",
+            4: "Zero-shot · lighting episodes", 5: "Zero-shot · background episodes", 6: "Zero-shot · sensor-noise episodes", 7: "Zero-shot · object-layout episodes" },
+      chips: [["Total", 8], ["Camera", 1], ["Robot", 2], ["Language", 3], ["Light", 4], ["Background", 5], ["Noise", 6], ["Layout", 7]] },
+    pro: { t: PRO, d: "Zero-shot · object positions swapped or tasks changed",
+      chips: [["Avg. w/o Long", 4], ["Avg. all", 5], ["Spatial", 0], ["Object", 1], ["Goal", 2], ["Long", 3]] },
+    c2c: { t: RT, d: "50 bimanual tasks · clean scenes", chips: [["C2C", 0]] },
+    c2r: { t: RT, d: "Developed or trained on clean scenes · tested on randomized scenes", chips: [["C2R", 1]] },
+  };
+  const pick = { libero: 0, plus: 8, pro: 4, c2c: 0, c2r: 1 };
+  const HIDE = new Set(["fasterwam", "oft"]);
+  let view = "plus", shown = false;
+  const $r = document.getElementById("lbrows"), $chips = document.getElementById("lbchips");
+  const els = new Map(), cur = new Map();
+  const tok = new Map(); let gen = 0;
+  const fmt = (x) => x.toFixed(1);
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+
+  function rows() {
+    const v = V[view], c = pick[view], out = [], nc = [];
+    for (const k in v.t) {
+      const x = v.t[k][c];
+      if (x == null) continue;
+      (M[k][1] === "n" ? nc : out).push({ k, x });
+    }
+    const byVal = (a, b) => b.x - a.x || strip(M[a.k][0]).localeCompare(strip(M[b.k][0]));
+    out.sort(byVal); nc.sort(byVal);
+    const me = out.find((r) => r.k === "ours");
+    const shown = v.t === LP ? out.filter((r) => !HIDE.has(r.k) || (me && r.x >= me.x)) : out;
+    shown.forEach((r, i) => { r.rk = i && r.x === shown[i - 1].x ? shown[i - 1].rk : i + 1; });
+    return { out: shown, all: out, nc };
+  }
+  function rowEl(k) {
+    if (els.has(k)) return els.get(k);
+    const m = M[k], el = document.createElement("div");
+    el.className = "lbr" + (m[1] === "o" ? " us" : ""); el.setAttribute("role", "listitem");
+    el.innerHTML = '<span class="rk"></span><span class="nm"><b>' + m[0] + "</b><small>" + (m[2] || SUB[m[1]]) +
+      '</small></span><span class="bar"><i></i></span><span class="val"></span>';
+    els.set(k, el); return el;
+  }
+  function count(el, k, to) {
+    const from = cur.has(k) ? cur.get(k) : 0, v = el.querySelector(".val"), id = {};
+    cur.set(k, to); tok.set(k, id);
+    if (STILL || from === to) { v.textContent = fmt(to) + "%"; return; }
+    const t0 = performance.now(), T = 900;
+    (function step(t) {
+      const u = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - u, 3);
+      if (tok.get(k) !== id) return;
+      v.textContent = fmt(from + (to - from) * e) + "%";
+      if (u < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function chips() {
+    const v = V[view];
+    $chips.innerHTML = "";
+    if (v.chips.length < 2) return;
+    v.chips.forEach(([label, c]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", c === pick[view] ? "true" : "false");
+      b.addEventListener("click", () => { if (pick[view] === c) return; pick[view] = c; chips(); render(true); });
+      $chips.appendChild(b);
+    });
+  }
+  function foot(out, nc) {
+    const o = out.find((r) => r.k === "ours"), rest = out.filter((r) => r.k !== "ours");
+    const best = rest[0], names = rest.filter((r) => r.x === best.x).map((r) => strip(M[r.k][0]));
+    const who = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    const d = Math.round((o.x - best.x) * 10) / 10;
+    document.getElementById("lbdelta").textContent = d > 0 ? "+" + fmt(d) + " points over the next best comparable method" + (names.length > 1 ? "s, " : ", ") + who
+      : d === 0 ? "Tied with " + who : fmt(-d) + " points behind " + who;
+  }
+  function render(animate) {
+    gen++;
+    document.getElementById("lbdesc").textContent = (V[view].dd && V[view].dd[pick[view]]) || V[view].d;
+    const { out, all, nc } = rows(), keep = new Set(out.map((r) => r.k));
+    const first = new Map(), h0 = $r.offsetHeight;
+    [...$r.children].forEach((el) => { if (!el.classList.contains("leaving")) first.set(el, el.offsetTop); });
+    const anim = animate && !STILL && shown;
+    els.forEach((el, k) => {
+      if (keep.has(k) || !el.parentNode || el.classList.contains("leaving")) return;
+      if (!anim) { el.remove(); cur.delete(k); return; }
+      el.style.position = "absolute"; el.style.left = "0"; el.style.right = "0"; el.style.top = first.get(el) + "px";
+      el.classList.add("leaving"); cur.delete(k);
+      setTimeout(() => { if (el.classList.contains("leaving")) { el.remove(); el.classList.remove("leaving"); el.style.cssText = ""; } }, 320);
+    });
+    out.forEach((r) => {
+      const el = rowEl(r.k);
+      if (el.classList.contains("leaving")) { el.classList.remove("leaving"); el.style.cssText = ""; }
+      el.querySelector(".rk").textContent = r.rk;
+      $r.appendChild(el);
+    });
+    out.forEach((r) => {
+      const el = els.get(r.k), i = el.querySelector(".bar i");
+      if (anim) {
+        if (first.has(el)) {
+          const dy = first.get(el) - el.offsetTop;
+          el.style.transition = "none"; el.style.transform = dy ? "translateY(" + dy + "px)" : "";
+        } else { el.style.transition = "none"; el.style.opacity = "0"; el.style.transform = "translateY(8px)"; i.style.transition = "none"; i.style.width = "0"; }
+      }
+      if (shown) { i.offsetWidth; i.style.transition = ""; i.style.width = r.x + "%"; count(el, r.k, r.x); }
+    });
+    if (anim) {
+      const last = els.get(out[out.length - 1].k), h1 = last.offsetTop + last.offsetHeight;
+      $r.style.height = h0 + "px"; $r.offsetHeight;
+      $r.style.height = h1 + "px";
+      clearTimeout(render.t); render.t = setTimeout(() => { $r.style.height = ""; }, 650);
+      requestAnimationFrame(() => out.forEach((r) => {
+        const el = els.get(r.k);
+        el.style.transition = "transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s 0.18s";
+        el.style.transform = ""; el.style.opacity = "";
+      }));
+    }
+    foot(all, nc);
+  }
+  root.querySelectorAll(".lbtabs [role=tab]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.v === view) return;
+    root.querySelectorAll(".lbtabs [role=tab]").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    view = b.dataset.v; chips(); render(true);
+  }));
+  chips(); render(false);
+  const reveal = () => {
+    shown = true;
+    const g = gen;
+    [...$r.children].forEach((el, n) => {
+      if (el.classList.contains("leaving")) return;
+      const k = [...els.entries()].find(([, e]) => e === el)[0], x = V[view].t[k][pick[view]];
+      setTimeout(() => { if (g !== gen) return; el.querySelector(".bar i").style.width = x + "%"; count(el, k, x); }, STILL ? 0 : n * 45);
+    });
+  };
+  if (STILL || !("IntersectionObserver" in window)) reveal();
+  else { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); reveal(); } }, { threshold: 0.25 }); io.observe($r); }
+})();
+</script>
+<script>
+(function () {
+  const root = document.getElementById("ab");
+  if (!root) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $rows = document.getElementById("abrows"), $desc = document.getElementById("abdesc"), $chips = document.getElementById("abchips"),
+    $foot = document.getElementById("abfoot"), $lg = document.getElementById("ablg");
+  const V = {
+    parts: {
+      d: "LIBERO-Plus · 500-episode subsample",
+      f: "3D imagination contributes most: without it, success falls from 90.4% to 67.4%.",
+      rows: [["CodeWorld3D (full)", 90.4, true], ["Front camera only (2.5D scene)", 89.4], ["No ranking (first feasible option)", 87.6],
+        ["No grounding checks (detector’s top guess)", 83.0], ["Stage 1 only", 80.0], ["No 3D imagination", 67.4],
+        ["No 3D imagination or depth verification", 66.2], ["Coding agents without our framework", 65.7]],
+    },
+    rank: {
+      d: "A random lower-ranked feasible option runs first · change in success (points)",
+      f: "The order matters: 3D imagination ranks the feasible options, not only filters them.",
+      rows: [["LIBERO-Plus", 4.3, "zero-shot"], ["RoboTwin 2.0", 7.2, "clean and randomized scenes"]],
+    },
+    budget: {
+      d: "8 RoboTwin 2.0 tasks · same coding agent and budget in each round",
+      chips: [["Randomized scenes", "c2r"], ["Clean scenes", "c2c"]],
+      rounds: [["Round 1", "our Stage 1"], ["Round 2", "our Stage 2"], ["Round 3", "our Stage 2"]],
+      c2r: { f: "+16.8 points over ASPIRE after three rounds, at about the same cost",
+        rows: [[65.0, "65.0%", 69.25, "69.3%"], [77.25, "77.3%", 68.75, "68.8%"], [84.75, "84.8%", 68.0, "68.0%"]] },
+      c2c: { f: "+3.5 points over ASPIRE after three rounds, at about the same cost",
+        rows: [[91.25, "91.3%", 93.25, "93.3%"], [95.5, "95.5%", 94.25, "94.3%"], [96.5, "96.5%", 93.0, "93.0%"]] },
+    },
+  };
+  let view = "parts", sub = "c2r", gen = 0, seen = still;
+  const tabs = [...root.querySelectorAll(".lbtabs [role=tab]")];
+  function row(name, small, cls) {
+    const r = document.createElement("div");
+    r.className = "lbr" + (cls ? " " + cls : "");
+    r.setAttribute("role", "listitem");
+    const nm = document.createElement("span"); nm.className = "nm";
+    const b = document.createElement("b"); b.textContent = name; nm.appendChild(b);
+    if (small) { const sm = document.createElement("small"); sm.textContent = small; nm.appendChild(sm); }
+    r.appendChild(nm);
+    return r;
+  }
+  function bar(parent, cls) {
+    const b = document.createElement("span"); b.className = "bar" + (cls ? " " + cls : "");
+    const i = document.createElement("i"); b.appendChild(i); parent.appendChild(b);
+    return { b, i };
+  }
+  function count(el, to, text, pre, suf, g) {
+    if (!seen || still) { el.textContent = seen ? text : pre + "0.0" + suf; return; }
+    const t0 = performance.now();
+    (function step(t) {
+      if (g !== gen) return;
+      const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? pre + (to * e).toFixed(1) + suf : text;
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function render() {
+    const g = ++gen, v = V[view], jobs = [];
+    tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.v === view ? "true" : "false"));
+    $desc.textContent = v.d;
+    $chips.textContent = "";
+    (v.chips || []).forEach(([lab, key]) => {
+      const c = document.createElement("button"); c.type = "button"; c.textContent = lab;
+      c.setAttribute("aria-pressed", key === sub ? "true" : "false");
+      c.addEventListener("click", () => { if (sub !== key) { sub = key; render(); } });
+      $chips.appendChild(c);
+    });
+    $lg.classList.toggle("on", view === "budget");
+    const h0 = $rows.offsetHeight;
+    if (h0) $rows.style.height = h0 + "px";
+    $rows.textContent = "";
+    if (view === "parts") {
+      const full = v.rows[0][1];
+      v.rows.forEach(([name, x, us]) => {
+        const r = row(name, null, us ? "us" : ""), { b, i } = bar(r), val = document.createElement("span");
+        val.className = "val"; r.appendChild(val);
+        let u = null;
+        if (!us) { u = document.createElement("u"); u.style.left = x + "%"; u.style.width = (full - x).toFixed(1) + "%"; b.appendChild(u); }
+        jobs.push(() => { i.style.width = x + "%"; count(val, x, x.toFixed(1) + "%", "", "%", g); if (u) setTimeout(() => { if (g === gen) u.classList.add("on"); }, still ? 0 : 950); });
+        $rows.appendChild(r);
+      });
+      $foot.textContent = v.f;
+    } else if (view === "rank") {
+      v.rows.forEach(([name, x, small]) => {
+        const r = row(name, small, "loss"), { i } = bar(r), val = document.createElement("span");
+        val.className = "val"; r.appendChild(val);
+        jobs.push(() => { i.style.width = x * 10 + "%"; count(val, x, "−" + x.toFixed(1), "−", "", g); });
+        $rows.appendChild(r);
+      });
+      $foot.textContent = v.f;
+    } else {
+      const s = v[sub];
+      s.rows.forEach(([o, os, a, as], k) => {
+        const r = row(v.rounds[k][0], v.rounds[k][1]), w = document.createElement("span"); w.className = "b2"; r.appendChild(w);
+        const bo = bar(w, "o"), ba = bar(w), val = document.createElement("span"); val.className = "val v2";
+        const eo = document.createElement("em"), ea = document.createElement("em"); val.append(eo, ea); r.appendChild(val);
+        jobs.push(() => { bo.i.style.width = o + "%"; ba.i.style.width = a + "%"; count(eo, o, os, "", "%", g); count(ea, a, as, "", "%", g); });
+        $rows.appendChild(r);
+      });
+      $foot.textContent = s.f;
+    }
+    if (h0) {
+      const h1 = $rows.scrollHeight;
+      requestAnimationFrame(() => { $rows.style.height = h1 + "px"; });
+      setTimeout(() => { if (g === gen) $rows.style.height = ""; }, 650);
+    }
+    if (seen) jobs.forEach((j, k) => (still ? j() : setTimeout(() => { if (g === gen) j(); }, 60 + k * 70)));
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => { if (view !== t.dataset.v) { view = t.dataset.v; render(); } }));
+  render();
+  if (!seen) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); seen = true; render(); } }, { threshold: 0.25 });
+    io.observe(root);
+  }
+})();
+</script>
+<script>
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const sel = "main > section:not(.hero) h2, main > section:not(.hero) .lede, main > section:not(.hero) p.narrow, #motivation .why, #method .f2tabs, #method figure.f2, #eptabs, #imagination .imagine, #lb, #ab, #galtabs, #gallery, #citation .bib, #contact .mail";
+  const els = [...document.querySelectorAll(sel)];
+  els.forEach((e) => e.classList.add("rv"));
+  const io = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    vis.forEach((el, k) => {
+      io.unobserve(el);
+      el.style.setProperty("--d", (k * 0.12).toFixed(2) + "s");
+      el.classList.add("in");
+      setTimeout(() => { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 1150 + k * 120);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  els.forEach((e) => io.observe(e));
+})();
+</script>
+<script>
+(function () {
+  const m = document.getElementById("mail");
+  if (!m) return;
+  const a = m.dataset.u + "@" + m.dataset.d;
+  m.href = "mailto:" + a;
+  m.querySelector("span").textContent = a;
+})();
+</script>
 </body>
 </html>

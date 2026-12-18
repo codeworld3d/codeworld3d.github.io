@@ -1,0 +1,287 @@
+[
+{
+"a": "static/img/wall/cap3_000_a.webp",
+"b": "static/img/wall/cap3_000_b.webp",
+"cat": "noise",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap3_005_a.webp",
+"b": "static/img/wall/cap3_005_b.webp",
+"cat": "noise",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_011_a.webp",
+"b": "static/img/wall/cap_011_b.webp",
+"cat": "noise",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap3_002_a.webp",
+"b": "static/img/wall/cap3_002_b.webp",
+"cat": "background",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap4_001_a.webp",
+"b": "static/img/wall/cap4_001_b.webp",
+"cat": "background",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap_009_a.webp",
+"b": "static/img/wall/cap_009_b.webp",
+"cat": "background",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap_015_a.webp",
+"b": "static/img/wall/cap_015_b.webp",
+"cat": "background",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_019_a.webp",
+"b": "static/img/wall/cap_019_b.webp",
+"cat": "background",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_024_a.webp",
+"b": "static/img/wall/cap_024_b.webp",
+"cat": "background",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap_029_a.webp",
+"b": "static/img/wall/cap_029_b.webp",
+"cat": "background",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap3_003_a.webp",
+"b": "static/img/wall/cap3_003_b.webp",
+"cat": "layout",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap3_006_a.webp",
+"b": "static/img/wall/cap3_006_b.webp",
+"cat": "layout",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_026_a.webp",
+"b": "static/img/wall/cap_026_b.webp",
+"cat": "layout",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap_031_a.webp",
+"b": "static/img/wall/cap_031_b.webp",
+"cat": "layout",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_036_a.webp",
+"b": "static/img/wall/cap_036_b.webp",
+"cat": "layout",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_041_a.webp",
+"b": "static/img/wall/cap_041_b.webp",
+"cat": "layout",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_046_a.webp",
+"b": "static/img/wall/cap_046_b.webp",
+"cat": "layout",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap3_004_a.webp",
+"b": "static/img/wall/cap3_004_b.webp",
+"cat": "light",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap4_000_a.webp",
+"b": "static/img/wall/cap4_000_b.webp",
+"cat": "light",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_010_a.webp",
+"b": "static/img/wall/cap_010_b.webp",
+"cat": "light",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_021_a.webp",
+"b": "static/img/wall/cap_021_b.webp",
+"cat": "light",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap_023_a.webp",
+"b": "static/img/wall/cap_023_b.webp",
+"cat": "light",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap_028_a.webp",
+"b": "static/img/wall/cap_028_b.webp",
+"cat": "light",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_033_a.webp",
+"b": "static/img/wall/cap_033_b.webp",
+"cat": "light",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap4_002_a.webp",
+"b": "static/img/wall/cap4_002_b.webp",
+"cat": "robot",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap4_003_a.webp",
+"b": "static/img/wall/cap4_003_b.webp",
+"cat": "robot",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_000_a.webp",
+"b": "static/img/wall/cap_000_b.webp",
+"cat": "camera",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/cap_001_a.webp",
+"b": "static/img/wall/cap_001_b.webp",
+"cat": "camera",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_003_a.webp",
+"b": "static/img/wall/cap_003_b.webp",
+"cat": "camera",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_004_a.webp",
+"b": "static/img/wall/cap_004_b.webp",
+"cat": "camera",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/cap_005_a.webp",
+"b": "static/img/wall/cap_005_b.webp",
+"cat": "camera",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/cap_006_a.webp",
+"b": "static/img/wall/cap_006_b.webp",
+"cat": "camera",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/cap_007_a.webp",
+"b": "static/img/wall/cap_007_b.webp",
+"cat": "camera",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/clean_libero_10_05_00_a.webp",
+"b": "static/img/wall/clean_libero_10_05_00_b.webp",
+"cat": "clean",
+"suite": "libero_10"
+},
+{
+"a": "static/img/wall/clean_libero_goal_00_00_a.webp",
+"b": "static/img/wall/clean_libero_goal_00_00_b.webp",
+"cat": "clean",
+"suite": "libero_goal"
+},
+{
+"a": "static/img/wall/clean_libero_object_03_00_a.webp",
+"b": "static/img/wall/clean_libero_object_03_00_b.webp",
+"cat": "clean",
+"suite": "libero_object"
+},
+{
+"a": "static/img/wall/clean_libero_spatial_03_00_a.webp",
+"b": "static/img/wall/clean_libero_spatial_03_00_b.webp",
+"cat": "clean",
+"suite": "libero_spatial"
+},
+{
+"a": "static/img/wall/rt_hanging_mug_a.webp",
+"b": "static/img/wall/rt_hanging_mug_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "hanging mug"
+},
+{
+"a": "static/img/wall/rt_open_laptop_a.webp",
+"b": "static/img/wall/rt_open_laptop_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "open laptop"
+},
+{
+"a": "static/img/wall/rt_place_burger_fries_a.webp",
+"b": "static/img/wall/rt_place_burger_fries_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "place burger fries"
+},
+{
+"a": "static/img/wall/rt_place_container_plate_a.webp",
+"b": "static/img/wall/rt_place_container_plate_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "place container plate"
+},
+{
+"a": "static/img/wall/rt_place_dual_shoes_a.webp",
+"b": "static/img/wall/rt_place_dual_shoes_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "place dual shoes"
+},
+{
+"a": "static/img/wall/rt_place_object_basket_a.webp",
+"b": "static/img/wall/rt_place_object_basket_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "place object basket"
+},
+{
+"a": "static/img/wall/rt_stack_bowls_two_a.webp",
+"b": "static/img/wall/rt_stack_bowls_two_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "stack bowls two"
+},
+{
+"a": "static/img/wall/test_x_a.webp",
+"b": "static/img/wall/test_x_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "test x"
+},
+{
+"a": "static/img/wall/test_z_a.webp",
+"b": "static/img/wall/test_z_b.webp",
+"cat": "robotwin",
+"suite": "robotwin2",
+"task": "test z"
+}
+]
